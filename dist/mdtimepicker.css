@@ -83,6 +83,11 @@
   margin: 20px;
   border-radius: 50%;
   background-color: #eee;
+  cursor: pointer;
+  touch-action: none;
+}
+.mdtimepicker .mdtp__clock_holder .mdtp__clock.dragging, .mdtimepicker .mdtp__clock_holder .mdtp__clock.dragging .mdtp__digit span {
+  cursor: grabbing;
 }
 .mdtimepicker .mdtp__clock_holder .mdtp__clock .mdtp__am,
 .mdtimepicker .mdtp__clock_holder .mdtp__clock .mdtp__pm {

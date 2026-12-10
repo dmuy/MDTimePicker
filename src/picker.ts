@@ -64,6 +64,12 @@ export class MDTimePicker {
     private mTimeout: Timer
     private visibilityTimeout: Timer
     private readonly wasReadOnly: boolean
+    /** Hour digits with their clockwise angle from 12 o'clock, used to map pointer positions */
+    private readonly hourPositions: Array<{ digit: number, angle: number, inner: boolean }> = []
+    /** Pointer currently dragging the clock hand */
+    private dragPointer: number | null = null
+    /** `true` once the current pointer gesture has selected a value */
+    private dragSelected = false
     private readonly onInputClick = (): void => { this.show() }
     private readonly onInputKeydown = (e: KeyboardEvent): void => {
         if (e.key !== 'Enter') return
@@ -411,16 +417,11 @@ export class MDTimePicker {
 
             if (is24hour && value < 13) hour.classList.add('inner--digit')
 
-            hourInner.addEventListener('click', () => {
-                const digit = Number(hour.dataset.hour),
-                    period = this.selected.getPeriod(),
-                    hourValue = is24hour ? digit
-                        : (digit + ((period === 'PM' && digit < 12) || (period === 'AM' && digit === 12) ? 12 : 0)) % 24
-
-                if (this.isDisabled(hourValue, 0, true)) return
-
-                this.setHour(hourValue)
-                this.switchView('minutes')
+            // a rotation of 90deg points the digit's arm at 12 o'clock
+            this.hourPositions.push({
+                digit: is24 ? 0 : value,
+                angle: (deg - 90 + END_DEG) % END_DEG,
+                inner: is24hour && value < 13
             })
 
             clock.clock.hours.appendChild(hour)
@@ -439,17 +440,13 @@ export class MDTimePicker {
                 minuteInner.textContent = pad(i)
             }
 
-            minuteInner.addEventListener('click', () => {
-                if (this.isDisabled(this.selected.getHour(), i, true)) return
-
-                this.setMinute(i)
-            })
-
             clock.clock.minutes.appendChild(minute)
         }
 
         // Setup clock
         if (!is24hour) clock.clock.wrapper.append(clock.am, clock.pm)
+
+        this.bindClockPointer()
 
         clock.clock.wrapper.append(clock.clock.dot, clock.clock.hours, clock.clock.minutes)
         clock.wrapper.appendChild(clock.clock.wrapper)
@@ -534,6 +531,128 @@ export class MDTimePicker {
         triggerChange(this.input, data)
 
         this.config.events.timeChanged?.call(this, data, this)
+    }
+
+    /**
+     * Lets the user press, or press and drag, anywhere on the clock face to move the hand;
+     * the hours view switches to minutes when the pointer is released, as a click on an hour does
+     */
+    private bindClockPointer(): void {
+        const face = this.timepicker.clockHolder.clock.wrapper,
+            { am, pm } = this.timepicker.clockHolder
+
+        face.addEventListener('pointerdown', (e: PointerEvent) => {
+            const target = e.target as Node | null
+
+            if (e.button !== 0 || this.dragPointer !== null) return
+            if (target && (am.contains(target) || pm.contains(target))) return
+
+            e.preventDefault()
+
+            this.dragPointer = e.pointerId
+            this.dragSelected = false
+            face.classList.add('dragging')
+
+            // keep receiving moves when the pointer leaves the clock face
+            if (typeof face.setPointerCapture === 'function' && e.pointerId !== undefined) {
+                try { face.setPointerCapture(e.pointerId) } catch { /* pointer already released */ }
+            }
+
+            this.selectAt(e)
+        })
+
+        face.addEventListener('pointermove', (e: PointerEvent) => {
+            if (e.pointerId === this.dragPointer) this.selectAt(e)
+        })
+
+        face.addEventListener('pointerup', (e: PointerEvent) => {
+            if (e.pointerId !== this.dragPointer) return
+
+            this.selectAt(e)
+            this.endDrag()
+
+            if (this.activeView === 'hours' && this.dragSelected) this.switchView('minutes')
+        })
+
+        face.addEventListener('pointercancel', (e: PointerEvent) => {
+            if (e.pointerId === this.dragPointer) this.endDrag()
+        })
+    }
+
+    private endDrag(): void {
+        this.dragPointer = null
+        this.timepicker.clockHolder.clock.wrapper.classList.remove('dragging')
+    }
+
+    /**
+     * Selects the hour or minute under the pointer; disabled values are skipped so the hand stays on the last valid one
+     * @param e Pointer event
+     */
+    private selectAt(e: MouseEvent): void {
+        const rect = this.timepicker.clockHolder.clock.wrapper.getBoundingClientRect(),
+            dx = e.clientX - (rect.left + rect.width / 2),
+            dy = e.clientY - (rect.top + rect.height / 2),
+            distance = Math.sqrt(dx * dx + dy * dy)
+
+        // too close to the centre to tell the direction
+        if (distance < rect.width * 0.05) return
+
+        // clockwise angle from 12 o'clock
+        const angle = (Math.atan2(dx, -dy) * 180 / Math.PI + END_DEG) % END_DEG
+
+        if (this.activeView === 'hours') {
+            // in 24-hour mode the inner ring holds 1 - 12; its digits sit at 36% of the width (vs 50%) minus 24px
+            const inner = this.config.is24hour && distance < rect.width * 0.43 - 24,
+                digit = this.nearestHourDigit(angle, inner)
+
+            if (digit === null) return
+
+            const hour = this.toHourValue(digit)
+
+            if (this.isDisabled(hour, 0, true)) return
+            if (hour !== this.selected.hour) this.setHour(hour)
+        } else {
+            const minute = Math.round(angle / MIN_DEG_INCR) % 60
+
+            if (this.isDisabled(this.selected.getHour(), minute, true)) return
+            if (minute !== this.selected.minute) this.setMinute(minute)
+        }
+
+        this.dragSelected = true
+    }
+
+    /**
+     * Returns the hour digit closest to the given angle
+     * @param angle Clockwise angle from 12 o'clock
+     * @param inner `true` to look in the inner (24-hour) ring
+     */
+    private nearestHourDigit(angle: number, inner: boolean): number | null {
+        let nearest: number | null = null, best = Infinity
+
+        this.hourPositions.forEach(position => {
+            if (position.inner !== inner) return
+
+            const diff = Math.abs(position.angle - angle), gap = Math.min(diff, END_DEG - diff)
+
+            if (gap < best) {
+                best = gap
+                nearest = position.digit
+            }
+        })
+
+        return nearest
+    }
+
+    /**
+     * Converts a clock digit to a 0 - 23 hour, using the selected period in 12-hour mode
+     * @param digit Hour digit as shown on the clock
+     */
+    private toHourValue(digit: number): number {
+        if (this.config.is24hour) return digit
+
+        const period = this.selected.getPeriod()
+
+        return (digit + ((period === 'PM' && digit < 12) || (period === 'AM' && digit === 12) ? 12 : 0)) % 24
     }
 
     /**

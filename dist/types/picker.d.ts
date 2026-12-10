@@ -58,6 +58,12 @@ export declare class MDTimePicker {
     private mTimeout;
     private visibilityTimeout;
     private readonly wasReadOnly;
+    /** Hour digits with their clockwise angle from 12 o'clock, used to map pointer positions */
+    private readonly hourPositions;
+    /** Pointer currently dragging the clock hand */
+    private dragPointer;
+    /** `true` once the current pointer gesture has selected a value */
+    private dragSelected;
     private readonly onInputClick;
     private readonly onInputKeydown;
     /**
@@ -155,6 +161,28 @@ export declare class MDTimePicker {
      * @param data Event data
      */
     private triggerChange;
+    /**
+     * Lets the user press, or press and drag, anywhere on the clock face to move the hand;
+     * the hours view switches to minutes when the pointer is released, as a click on an hour does
+     */
+    private bindClockPointer;
+    private endDrag;
+    /**
+     * Selects the hour or minute under the pointer; disabled values are skipped so the hand stays on the last valid one
+     * @param e Pointer event
+     */
+    private selectAt;
+    /**
+     * Returns the hour digit closest to the given angle
+     * @param angle Clockwise angle from 12 o'clock
+     * @param inner `true` to look in the inner (24-hour) ring
+     */
+    private nearestHourDigit;
+    /**
+     * Converts a clock digit to a 0 - 23 hour, using the selected period in 12-hour mode
+     * @param digit Hour digit as shown on the clock
+     */
+    private toHourValue;
     /**
      * `true` if the input is disabled, directly or through a disabled `<fieldset>`
      */

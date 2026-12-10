@@ -241,6 +241,12 @@
             }
           }
         };
+        /** Hour digits with their clockwise angle from 12 o'clock, used to map pointer positions */
+        this.hourPositions = [];
+        /** Pointer currently dragging the clock hand */
+        this.dragPointer = null;
+        /** `true` once the current pointer gesture has selected a value */
+        this.dragSelected = false;
         this.onInputClick = () => {
           this.show();
         };
@@ -501,11 +507,10 @@
           const value = i + 1, deg = (HOUR_START_DEG + i * HOUR_DEG_INCR) % END_DEG - (is24hour && value < 13 ? 15 : 0), is24 = value === 24, hour = createElem("div", { class: `mdtp__digit rotate-${deg}`, "data-hour": is24 ? 0 : value }), hourInner = createElem("span", null, is24 ? "00" : value);
           hour.appendChild(hourInner);
           if (is24hour && value < 13) hour.classList.add("inner--digit");
-          hourInner.addEventListener("click", () => {
-            const digit = Number(hour.dataset.hour), period = this.selected.getPeriod(), hourValue = is24hour ? digit : (digit + (period === "PM" && digit < 12 || period === "AM" && digit === 12 ? 12 : 0)) % 24;
-            if (this.isDisabled(hourValue, 0, true)) return;
-            this.setHour(hourValue);
-            this.switchView("minutes");
+          this.hourPositions.push({
+            digit: is24 ? 0 : value,
+            angle: (deg - 90 + END_DEG) % END_DEG,
+            inner: is24hour && value < 13
           });
           clock.clock.hours.appendChild(hour);
         }
@@ -516,13 +521,10 @@
             minute.classList.add("marker");
             minuteInner.textContent = pad(i);
           }
-          minuteInner.addEventListener("click", () => {
-            if (this.isDisabled(this.selected.getHour(), i, true)) return;
-            this.setMinute(i);
-          });
           clock.clock.minutes.appendChild(minute);
         }
         if (!is24hour) clock.clock.wrapper.append(clock.am, clock.pm);
+        this.bindClockPointer();
         clock.clock.wrapper.append(clock.clock.dot, clock.clock.hours, clock.clock.minutes);
         clock.wrapper.appendChild(clock.clock.wrapper);
         if (this.config.clearBtn) clock.buttonsHolder.wrapper.appendChild(clock.buttonsHolder.btnClear);
@@ -585,6 +587,92 @@
         var _a;
         triggerChange(this.input, data);
         (_a = this.config.events.timeChanged) == null ? void 0 : _a.call(this, data, this);
+      }
+      /**
+       * Lets the user press, or press and drag, anywhere on the clock face to move the hand;
+       * the hours view switches to minutes when the pointer is released, as a click on an hour does
+       */
+      bindClockPointer() {
+        const face = this.timepicker.clockHolder.clock.wrapper, { am, pm } = this.timepicker.clockHolder;
+        face.addEventListener("pointerdown", (e) => {
+          const target = e.target;
+          if (e.button !== 0 || this.dragPointer !== null) return;
+          if (target && (am.contains(target) || pm.contains(target))) return;
+          e.preventDefault();
+          this.dragPointer = e.pointerId;
+          this.dragSelected = false;
+          face.classList.add("dragging");
+          if (typeof face.setPointerCapture === "function" && e.pointerId !== void 0) {
+            try {
+              face.setPointerCapture(e.pointerId);
+            } catch (e2) {
+            }
+          }
+          this.selectAt(e);
+        });
+        face.addEventListener("pointermove", (e) => {
+          if (e.pointerId === this.dragPointer) this.selectAt(e);
+        });
+        face.addEventListener("pointerup", (e) => {
+          if (e.pointerId !== this.dragPointer) return;
+          this.selectAt(e);
+          this.endDrag();
+          if (this.activeView === "hours" && this.dragSelected) this.switchView("minutes");
+        });
+        face.addEventListener("pointercancel", (e) => {
+          if (e.pointerId === this.dragPointer) this.endDrag();
+        });
+      }
+      endDrag() {
+        this.dragPointer = null;
+        this.timepicker.clockHolder.clock.wrapper.classList.remove("dragging");
+      }
+      /**
+       * Selects the hour or minute under the pointer; disabled values are skipped so the hand stays on the last valid one
+       * @param e Pointer event
+       */
+      selectAt(e) {
+        const rect = this.timepicker.clockHolder.clock.wrapper.getBoundingClientRect(), dx = e.clientX - (rect.left + rect.width / 2), dy = e.clientY - (rect.top + rect.height / 2), distance = Math.sqrt(dx * dx + dy * dy);
+        if (distance < rect.width * 0.05) return;
+        const angle = (Math.atan2(dx, -dy) * 180 / Math.PI + END_DEG) % END_DEG;
+        if (this.activeView === "hours") {
+          const inner = this.config.is24hour && distance < rect.width * 0.43 - 24, digit = this.nearestHourDigit(angle, inner);
+          if (digit === null) return;
+          const hour = this.toHourValue(digit);
+          if (this.isDisabled(hour, 0, true)) return;
+          if (hour !== this.selected.hour) this.setHour(hour);
+        } else {
+          const minute = Math.round(angle / MIN_DEG_INCR) % 60;
+          if (this.isDisabled(this.selected.getHour(), minute, true)) return;
+          if (minute !== this.selected.minute) this.setMinute(minute);
+        }
+        this.dragSelected = true;
+      }
+      /**
+       * Returns the hour digit closest to the given angle
+       * @param angle Clockwise angle from 12 o'clock
+       * @param inner `true` to look in the inner (24-hour) ring
+       */
+      nearestHourDigit(angle, inner) {
+        let nearest = null, best = Infinity;
+        this.hourPositions.forEach((position) => {
+          if (position.inner !== inner) return;
+          const diff = Math.abs(position.angle - angle), gap = Math.min(diff, END_DEG - diff);
+          if (gap < best) {
+            best = gap;
+            nearest = position.digit;
+          }
+        });
+        return nearest;
+      }
+      /**
+       * Converts a clock digit to a 0 - 23 hour, using the selected period in 12-hour mode
+       * @param digit Hour digit as shown on the clock
+       */
+      toHourValue(digit) {
+        if (this.config.is24hour) return digit;
+        const period = this.selected.getPeriod();
+        return (digit + (period === "PM" && digit < 12 || period === "AM" && digit === 12 ? 12 : 0)) % 24;
       }
       /**
        * `true` if the input is disabled, directly or through a disabled `<fieldset>`

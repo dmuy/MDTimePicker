@@ -95,6 +95,12 @@
             margin: 20px;
             border-radius: 50%;
             background-color: #eee;
+            cursor: pointer;
+            // the hand is dragged with touch too, so don't let the browser scroll or zoom
+            touch-action: none;
+
+            &.dragging,
+            &.dragging .mdtp__digit span { cursor: grabbing; }
 
             .mdtp__am,
             .mdtp__pm {
