@@ -1,28 +1,39 @@
-import resolve from '@rollup/plugin-node-resolve'
-import babel from '@rollup/plugin-babel'
-import commonjs from '@rollup/plugin-commonjs'
-import { readFileSync } from 'fs'
+import esbuild from 'rollup-plugin-esbuild'
+import terser from '@rollup/plugin-terser'
+import { readFileSync } from 'node:fs'
 
 const pkg = JSON.parse(readFileSync('package.json', { encoding: 'utf8' }))
 const libName = 'mdtimepicker'
-const outputJs = `${libName}.js`
+const banner = `/*!DO NOT REMOVE!\n * MDTimePicker ${pkg.version} plugin\n * ${pkg.homepage}\n *\n * Author: ${pkg.author.name}\n * Email: ${pkg.author.email}\n */`
 
-let plugins = [
-    babel({
-        exclude: /node_modules/,
-        babelHelpers: 'bundled'
-    }),
-    resolve(),
-    commonjs()
-]
+// esbuild only transpiles; type checking and declarations are done by `tsc`
+const ts = () => esbuild({ target: 'es2017', tsconfig: './tsconfig.json' })
 
-export default {
-    input: `src/${libName}.js`,
-    output: {
-        file: `dist/${outputJs}`,
-        format: 'umd',
-        name: libName,
-        banner: `/*!DO NOT REMOVE!\n * MDTimePicker ${pkg.version} plugin\n * ${pkg.homepage}\n *\n * Author: ${pkg.author.name}\n * Email: ${pkg.author.email}\n */`
+export default [
+    // UMD build for <script> tags and CommonJS `require()`
+    {
+        input: 'src/umd.ts',
+        output: [
+            { file: `dist/${libName}.js`, format: 'umd', name: libName, exports: 'default', banner },
+            { file: `dist/${libName}.min.js`, format: 'umd', name: libName, exports: 'default', banner, plugins: [terser()] }
+        ],
+        plugins: [ts()]
     },
-    plugins: plugins
-}
+    // ES module builds; the Vue wrappers share the core module instead of bundling their own copy
+    {
+        input: {
+            [libName]: `src/${libName}.ts`,
+            'vue-timepicker': 'src/vue-timepicker.ts',
+            'vue3-timepicker': 'src/vue3-timepicker.ts'
+        },
+        external: ['vue'],
+        output: {
+            dir: 'dist',
+            format: 'es',
+            entryFileNames: '[name].mjs',
+            chunkFileNames: 'chunks/[name].mjs',
+            banner
+        },
+        plugins: [ts()]
+    }
+]

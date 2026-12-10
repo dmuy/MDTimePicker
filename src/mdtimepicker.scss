@@ -5,7 +5,9 @@
  * Email: dionleeuy@gmail.com
  */
 
- @import url('https://fonts.googleapis.com/css?family=Roboto:400,500&display=swap');
+@use 'sass:meta';
+
+@import url('https://fonts.googleapis.com/css?family=Roboto:400,500&display=swap');
 
  $degrees: -15, 6, 12, 15, 18, 24, 30, 36, 42, 45, 48, 54, 60, 66, 72, 75, 78, 84, 90, 96, 102, 105, 108, 114, 120, 126, 132, 135, 138, 144, 150, 156, 162, 165, 168, 174,
     180, 186, 192, 195, 198, 204, 210, 216, 222, 225, 228, 234, 240, 246, 252, 255, 258, 264, 270, 276, 282, 285, 288, 294, 300, 306, 312, 315, 318, 324, 330, 336, 342,
@@ -319,10 +321,10 @@ body[mdtimepicker-display='on'] { overflow: hidden; }
 }
 
 // themes
-@import './themes/red.scss';
-@import './themes/green.scss';
-@import './themes/blue.scss';
-@import './themes/teal.scss';
-@import './themes/purple.scss';
-@import './themes/indigo.scss';
-@import './themes/dark.scss';
+@include meta.load-css('themes/red');
+@include meta.load-css('themes/green');
+@include meta.load-css('themes/blue');
+@include meta.load-css('themes/teal');
+@include meta.load-css('themes/purple');
+@include meta.load-css('themes/indigo');
+@include meta.load-css('themes/dark');

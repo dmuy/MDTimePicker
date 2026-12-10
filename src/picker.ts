@@ -1,0 +1,539 @@
+import { MDTP_DATA, HOUR_START_DEG, HOUR_DEG_INCR, MIN_START_DEG, MIN_DEG_INCR, END_DEG, VIEW_ANIM_SPEED, HIDE_ANIM_SPEED } from './vars.js'
+import { createElem, setAttributes, toggleClass, pad, triggerChange } from './helpers.js'
+import { Time, parseTime } from './time.js'
+import type { Period, TimeChangedData, TimePickerConfig, TimePickerEvents, TimePickerView } from './types.js'
+
+/** Input element that holds a time picker instance */
+export interface PickerHost extends HTMLInputElement {
+    [MDTP_DATA]?: MDTimePicker
+}
+
+type Timer = ReturnType<typeof setTimeout> | undefined
+
+/**
+ * Time picker class
+ */
+export class MDTimePicker {
+    /** `true` while the time picker is shown */
+    visible = false
+    /** Current clock view */
+    activeView: TimePickerView = 'hours'
+    /** Input element the time picker is attached to */
+    readonly input: PickerHost
+    /** Resolved configuration */
+    readonly config: TimePickerConfig
+    /** Committed time value */
+    time = new Time(0, 0)
+    /** Time currently selected in the UI (committed on Ok) */
+    selected = new Time(0, 0)
+    /** Minimum time constraint */
+    minTime?: string | null
+    /** Maximum time constraint */
+    maxTime?: string | null
+    /** Time picker elements */
+    readonly timepicker = {
+        overlay: createElem('div', { class: 'mdtimepicker hidden' }),
+        wrapper: createElem('div', { class: 'mdtp__wrapper', tabindex: 0 }),
+        timeHolder: {
+            wrapper: createElem('section', { class: 'mdtp__time_holder' }),
+            hour: createElem('span', { class: 'mdtp__time_h' }, '12'),
+            dots: createElem('span', { class: 'mdtp__timedots' }, ':'),
+            minute: createElem('span', { class: 'mdtp__time_m' }, '00'),
+            am_pm: createElem('span', { class: 'mdtp__ampm' }, 'AM')
+        },
+        clockHolder: {
+            wrapper: createElem('section', { class: 'mdtp__clock_holder' }),
+            am: createElem('span', { class: 'mdtp__am' }, 'AM'),
+            pm: createElem('span', { class: 'mdtp__pm' }, 'PM'),
+            clock: {
+                wrapper: createElem('div', { class: 'mdtp__clock' }),
+                dot: createElem('span', { class: 'mdtp__clock_dot' }),
+                hours: createElem('div', { class: 'mdtp__hour_holder' }),
+                minutes: createElem('div', { class: 'mdtp__minute_holder' })
+            },
+            buttonsHolder: {
+                wrapper: createElem('div', { class: 'mdtp__buttons' }),
+                btnClear: createElem('span', { class: 'mdtp__button clear-btn' }, 'Clear'),
+                btnOk: createElem('span', { class: 'mdtp__button ok' }, 'Ok'),
+                btnCancel: createElem('span', { class: 'mdtp__button cancel' }, 'Cancel')
+            }
+        }
+    }
+
+    private hTimeout: Timer
+    private mTimeout: Timer
+    private visibilityTimeout: Timer
+    private readonly wasReadOnly: boolean
+    private readonly onInputClick = (): void => { this.show() }
+    private readonly onInputKeydown = (e: KeyboardEvent): void => {
+        if (e.key !== 'Enter') return
+
+        e.preventDefault()
+        this.show()
+    }
+
+    /**
+     * Creates a time picker object
+     * @param el Input element
+     * @param config Time picker configurations
+     */
+    constructor(el: HTMLInputElement, config: TimePickerConfig) {
+        const picker = this.timepicker
+
+        this.input = el
+        this.config = config
+        this.wasReadOnly = el.readOnly
+        this.input.readOnly = true
+
+        this.setMinTime(this.input.dataset.mintime || this.config.minTime)
+        this.setMaxTime(this.input.dataset.maxtime || this.config.maxTime)
+
+        document.body.appendChild(this.setup())
+
+        picker.overlay.addEventListener('click', () => this.hide())
+        picker.wrapper.addEventListener('click', e => e.stopPropagation())
+        picker.wrapper.addEventListener('keydown', e => {
+            if (e.key === 'Escape') this.hide()
+        })
+
+        if (!config.is24hour) {
+            picker.timeHolder.am_pm.addEventListener('click', () => {
+                this.setPeriod(this.selected.getPeriod() === 'AM' ? 'pm' : 'am')
+            })
+        }
+
+        picker.clockHolder.am.addEventListener('click', () => {
+            if (this.selected.getPeriod() !== 'AM') this.setPeriod('am')
+        })
+        picker.clockHolder.pm.addEventListener('click', () => {
+            if (this.selected.getPeriod() !== 'PM') this.setPeriod('pm')
+        })
+        picker.timeHolder.hour.addEventListener('click', () => {
+            if (this.activeView !== 'hours') this.switchView('hours')
+        })
+        picker.timeHolder.minute.addEventListener('click', () => {
+            if (this.activeView !== 'minutes') this.switchView('minutes')
+        })
+
+        picker.clockHolder.buttonsHolder.btnOk.addEventListener('click', () => {
+            const selected = this.selected
+
+            if (this.isDisabled(selected.getHour(), selected.getMinutes(), false)) return
+
+            this.setValue(selected)
+
+            const formatted = this.getFormattedTime()
+
+            this.triggerChange({ time: formatted.time, value: formatted.value })
+            this.hide()
+        })
+
+        picker.clockHolder.buttonsHolder.btnCancel.addEventListener('click', () => this.hide())
+
+        if (this.config.clearBtn) {
+            picker.clockHolder.buttonsHolder.btnClear.addEventListener('click', () => {
+                this.input.value = ''
+                setAttributes(this.input, { value: '', 'data-time': null })
+
+                this.triggerChange({ time: null, value: '' })
+                this.hide()
+            })
+        }
+
+        this.input.addEventListener('keydown', this.onInputKeydown)
+        this.input.addEventListener('click', this.onInputClick)
+
+        const initial = this.input.value !== '' ? this.parseTime(this.input.value) : null
+
+        if (initial && initial.isValid()) this.setValue(initial)
+        else this.time = this.getSystemTime()
+
+        this.resetSelected()
+        this.switchView(this.activeView)
+
+        this.emit('ready')
+    }
+
+    /**
+     * Sets the hour value of the selected time
+     * @param hour Hour value (0 - 23)
+     */
+    setHour(hour: number): void {
+        if (hour === undefined) throw new Error('Expecting a value.')
+
+        const is12Hour = !this.config.is24hour
+
+        this.selected.setHour(hour)
+
+        const selectedH = this.selected.getHour(is12Hour)
+
+        this.timepicker.timeHolder.hour.textContent = is12Hour ? String(selectedH) : this.selected.format('hh')
+
+        this.timepicker.clockHolder.clock.hours.querySelectorAll<HTMLElement>('.mdtp__digit').forEach(div => {
+            toggleClass(div, 'active', Number(div.dataset.hour) === selectedH)
+        })
+    }
+
+    /**
+     * Sets the minute value of the selected time
+     * @param minute Minute value (0 - 59)
+     */
+    setMinute(minute: number): void {
+        if (minute === undefined) throw new Error('Expecting a value.')
+
+        const value = Number(minute)
+
+        this.selected.setMinutes(value)
+        this.timepicker.timeHolder.minute.textContent = pad(value)
+
+        this.timepicker.clockHolder.clock.minutes.querySelectorAll<HTMLElement>('.mdtp__digit').forEach(div => {
+            toggleClass(div, 'active', Number(div.dataset.minute) === value)
+        })
+    }
+
+    /**
+     * Sets the time period of the selected time
+     * @param period Period value (`am`/`pm`, case-insensitive)
+     */
+    setPeriod(period: Period | Lowercase<Period>): void {
+        if (period === undefined) throw new Error('Expecting a value.')
+
+        if (this.selected.getPeriod() !== period.toUpperCase()) this.selected.invert()
+
+        const selectedPeriod = this.selected.getPeriod()
+
+        this.setDisabled(this.activeView)
+        this.timepicker.timeHolder.am_pm.textContent = selectedPeriod
+        toggleClass(this.timepicker.clockHolder.am, 'active', selectedPeriod === 'AM')
+        toggleClass(this.timepicker.clockHolder.pm, 'active', selectedPeriod === 'PM')
+    }
+
+    /**
+     * Sets the value of the time picker
+     * @param value Time string (in `format`) or Time object
+     */
+    setValue(value: string | Time): void {
+        if (value === undefined) throw new Error('Expecting a value.')
+
+        const time = typeof value === 'string' ? this.parseTime(value) : value
+
+        if (!time.isValid()) throw new Error(`Invalid time value: ${String(value)}`)
+
+        this.time = new Time(time.hour, time.minute)
+
+        const formatted = this.getFormattedTime()
+
+        this.input.value = formatted.value
+        setAttributes(this.input, { value: formatted.value, 'data-time': formatted.time })
+    }
+
+    /**
+     * Sets the minimum time constraint
+     * @param time Minimum time (in `format`), `'now'`, or `null` to remove
+     */
+    setMinTime(time: string | null | undefined): void { this.minTime = time }
+
+    /**
+     * Sets the maximum time constraint
+     * @param time Maximum time (in `format`), `'now'`, or `null` to remove
+     */
+    setMaxTime(time: string | null | undefined): void { this.maxTime = time }
+
+    /**
+     * Determines if the given time is disabled
+     * @param hour Hour value
+     * @param minute Minute value
+     * @param renderMode `true` if called upon rendering; `false` otherwise
+     */
+    isDisabled(hour: number, minute: number, renderMode: boolean): boolean {
+        const now = new Date(),
+            time = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hour, minute, 0, 0),
+            hourView = this.activeView === 'hours'
+
+        const toDate = (constraint: string | null | undefined): Date | null => {
+            if (!constraint) return null
+
+            const t = constraint === 'now' ? this.getSystemTime() : this.parseTime(constraint)
+
+            if (!t.isValid()) return null
+
+            return new Date(now.getFullYear(), now.getMonth(), now.getDate(),
+                t.getHour(), hourView && renderMode ? 0 : t.getMinutes(), 0, 0)
+        }
+
+        const min = toDate(this.minTime), max = toDate(this.maxTime)
+
+        return (min !== null && time < min) || (max !== null && time > max)
+    }
+
+    /**
+     * Resets the selected time to the committed time value
+     */
+    resetSelected(): void {
+        this.setHour(this.time.hour)
+        this.setMinute(this.time.minute)
+        this.setPeriod(this.time.getPeriod())
+    }
+
+    /**
+     * Returns the committed time formatted with `timeFormat` (`time`) and `format` (`value`)
+     */
+    getFormattedTime(): { time: string, value: string } {
+        return {
+            time: this.time.format(this.config.timeFormat, false),
+            value: this.time.format(this.config.format, this.config.hourPadding)
+        }
+    }
+
+    /**
+     * Returns the current client (system) time
+     */
+    getSystemTime(): Time {
+        const now = new Date()
+
+        return new Time(now.getHours(), now.getMinutes())
+    }
+
+    /**
+     * Parses the given time string into a Time object
+     * @param time Time value
+     * @param format Time format; defaults to the `format` configuration
+     */
+    parseTime(time: string, format: string = this.config.format): Time {
+        return parseTime(time, format, this.config.hourPadding)
+    }
+
+    /**
+     * Shows the time picker
+     */
+    show(): void {
+        if (this.input.value === '') this.time = this.getSystemTime()
+
+        this.resetSelected()
+
+        const { overlay, wrapper } = this.timepicker
+
+        document.body.setAttribute('mdtimepicker-display', 'on')
+
+        wrapper.classList.add('animate')
+        overlay.classList.remove('hidden')
+        overlay.classList.add('animate')
+
+        clearTimeout(this.visibilityTimeout)
+        this.visibilityTimeout = setTimeout(() => {
+            overlay.classList.remove('animate')
+            wrapper.classList.remove('animate')
+            wrapper.focus()
+
+            this.visible = true
+            this.input.blur()
+
+            this.emit('shown')
+        }, 10)
+    }
+
+    /**
+     * Hides the time picker
+     */
+    hide(): void {
+        const { overlay, wrapper } = this.timepicker
+
+        if (overlay.classList.contains('hidden')) return
+
+        overlay.classList.add('animate')
+        wrapper.classList.add('animate')
+
+        clearTimeout(this.visibilityTimeout)
+        this.visibilityTimeout = setTimeout(() => {
+            this.switchView('hours')
+            overlay.classList.add('hidden')
+            overlay.classList.remove('animate')
+            wrapper.classList.remove('animate')
+
+            document.body.removeAttribute('mdtimepicker-display')
+
+            this.visible = false
+            this.input.focus()
+
+            this.emit('hidden')
+        }, HIDE_ANIM_SPEED)
+    }
+
+    /**
+     * Removes the time picker and restores the input element
+     */
+    destroy(): void {
+        clearTimeout(this.hTimeout)
+        clearTimeout(this.mTimeout)
+        clearTimeout(this.visibilityTimeout)
+
+        if (!this.timepicker.overlay.classList.contains('hidden'))
+            document.body.removeAttribute('mdtimepicker-display')
+
+        this.input.readOnly = this.wasReadOnly
+        this.input.removeEventListener('click', this.onInputClick)
+        this.input.removeEventListener('keydown', this.onInputKeydown)
+        this.timepicker.overlay.remove()
+
+        delete this.input[MDTP_DATA]
+    }
+
+    /**
+     * Builds the time picker elements
+     */
+    private setup(): HTMLDivElement {
+        const picker = this.timepicker, wrapper = picker.wrapper,
+            time = picker.timeHolder, clock = picker.clockHolder,
+            is24hour = this.config.is24hour
+
+        time.wrapper.append(time.hour, time.dots, time.minute)
+        if (!is24hour) time.wrapper.appendChild(time.am_pm)
+        wrapper.appendChild(time.wrapper)
+
+        // Setup hours
+        const hours = is24hour ? 24 : 12
+
+        for (let i = 0; i < hours; i++) {
+            const value = i + 1,
+                deg = ((HOUR_START_DEG + (i * HOUR_DEG_INCR)) % END_DEG) - (is24hour && value < 13 ? 15 : 0),
+                is24 = value === 24,
+                hour = createElem('div', { class: `mdtp__digit rotate-${deg}`, 'data-hour': is24 ? 0 : value }),
+                hourInner = createElem('span', null, is24 ? '00' : value)
+
+            hour.appendChild(hourInner)
+
+            if (is24hour && value < 13) hour.classList.add('inner--digit')
+
+            hourInner.addEventListener('click', () => {
+                const digit = Number(hour.dataset.hour),
+                    period = this.selected.getPeriod(),
+                    hourValue = is24hour ? digit
+                        : (digit + ((period === 'PM' && digit < 12) || (period === 'AM' && digit === 12) ? 12 : 0)) % 24
+
+                if (this.isDisabled(hourValue, 0, true)) return
+
+                this.setHour(hourValue)
+                this.switchView('minutes')
+            })
+
+            clock.clock.hours.appendChild(hour)
+        }
+
+        // Setup minutes
+        for (let i = 0; i < 60; i++) {
+            const deg = (MIN_START_DEG + (i * MIN_DEG_INCR)) % END_DEG,
+                minute = createElem('div', { class: `mdtp__digit rotate-${deg}`, 'data-minute': i }),
+                minuteInner = createElem('span')
+
+            minute.appendChild(minuteInner)
+
+            if (i % 5 === 0) {
+                minute.classList.add('marker')
+                minuteInner.textContent = pad(i)
+            }
+
+            minuteInner.addEventListener('click', () => {
+                if (this.isDisabled(this.selected.getHour(), i, true)) return
+
+                this.setMinute(i)
+            })
+
+            clock.clock.minutes.appendChild(minute)
+        }
+
+        // Setup clock
+        if (!is24hour) clock.clock.wrapper.append(clock.am, clock.pm)
+
+        clock.clock.wrapper.append(clock.clock.dot, clock.clock.hours, clock.clock.minutes)
+        clock.wrapper.appendChild(clock.clock.wrapper)
+
+        // Setup buttons
+        if (this.config.clearBtn) clock.buttonsHolder.wrapper.appendChild(clock.buttonsHolder.btnClear)
+
+        clock.buttonsHolder.wrapper.append(clock.buttonsHolder.btnCancel, clock.buttonsHolder.btnOk)
+        clock.wrapper.appendChild(clock.buttonsHolder.wrapper)
+        wrapper.appendChild(clock.wrapper)
+
+        // Setup theme
+        wrapper.dataset.theme = this.input.dataset.theme || this.config.theme
+
+        picker.overlay.appendChild(wrapper)
+
+        return picker.overlay
+    }
+
+    /**
+     * Sets the disabled digits of the clock
+     * @param view View name
+     */
+    private setDisabled(view: TimePickerView): void {
+        const clock = this.timepicker.clockHolder.clock
+
+        if (view === 'hours') {
+            clock.hours.querySelectorAll<HTMLElement>('.mdtp__digit').forEach(hour => {
+                const time = new Time(Number(hour.dataset.hour), 0)
+
+                if (!this.config.is24hour && this.selected.getPeriod() !== time.getPeriod()) time.invert()
+
+                toggleClass(hour, 'digit--disabled', this.isDisabled(time.getHour(), 0, true))
+            })
+        } else {
+            clock.minutes.querySelectorAll<HTMLElement>('.mdtp__digit').forEach(minute => {
+                const disabled = this.isDisabled(this.selected.getHour(), Number(minute.dataset.minute), true)
+
+                toggleClass(minute, 'digit--disabled', disabled)
+            })
+        }
+    }
+
+    /**
+     * Switches the time picker view (screen)
+     * @param view View name
+     */
+    private switchView(view: TimePickerView): void {
+        const { timeHolder, clockHolder } = this.timepicker,
+            { hours, minutes } = clockHolder.clock
+
+        this.activeView = view
+        this.setDisabled(view)
+
+        toggleClass(timeHolder.hour, 'active', view === 'hours')
+        toggleClass(timeHolder.minute, 'active', view === 'minutes')
+
+        hours.classList.add('animate')
+        if (view === 'hours') hours.classList.remove('hidden')
+
+        clearTimeout(this.hTimeout)
+        this.hTimeout = setTimeout(() => {
+            if (view !== 'hours') hours.classList.add('hidden')
+            hours.classList.remove('animate')
+        }, view === 'hours' ? 20 : VIEW_ANIM_SPEED)
+
+        minutes.classList.add('animate')
+        if (view === 'minutes') minutes.classList.remove('hidden')
+
+        clearTimeout(this.mTimeout)
+        this.mTimeout = setTimeout(() => {
+            if (view !== 'minutes') minutes.classList.add('hidden')
+            minutes.classList.remove('animate')
+        }, view === 'minutes' ? 20 : VIEW_ANIM_SPEED)
+    }
+
+    /**
+     * Triggers the change events on the input element and the `timeChanged` callback
+     * @param data Event data
+     */
+    private triggerChange(data: TimeChangedData): void {
+        triggerChange(this.input, data)
+
+        this.config.events.timeChanged?.call(this, data, this)
+    }
+
+    /**
+     * Calls a lifecycle callback
+     * @param name Callback name
+     */
+    private emit(name: Exclude<keyof TimePickerEvents, 'timeChanged'>): void {
+        this.config.events[name]?.call(this, this)
+    }
+}
