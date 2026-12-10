@@ -281,6 +281,7 @@
         });
         picker.clockHolder.buttonsHolder.btnOk.addEventListener("click", () => {
           const selected = this.selected;
+          if (this.isInputDisabled()) return this.hide();
           if (this.isDisabled(selected.getHour(), selected.getMinutes(), false)) return;
           this.setValue(selected);
           const formatted = this.getFormattedTime();
@@ -290,6 +291,7 @@
         picker.clockHolder.buttonsHolder.btnCancel.addEventListener("click", () => this.hide());
         if (this.config.clearBtn) {
           picker.clockHolder.buttonsHolder.btnClear.addEventListener("click", () => {
+            if (this.isInputDisabled()) return this.hide();
             this.input.value = "";
             setAttributes(this.input, { value: "", "data-time": null });
             this.triggerChange({ time: null, value: "" });
@@ -433,6 +435,7 @@
        * Shows the time picker
        */
       show() {
+        if (this.isInputDisabled()) return;
         if (this.input.value === "") this.time = this.getSystemTime();
         this.resetSelected();
         const { overlay, wrapper } = this.timepicker;
@@ -582,6 +585,12 @@
         var _a;
         triggerChange(this.input, data);
         (_a = this.config.events.timeChanged) == null ? void 0 : _a.call(this, data, this);
+      }
+      /**
+       * `true` if the input is disabled, directly or through a disabled `<fieldset>`
+       */
+      isInputDisabled() {
+        return this.input.disabled || this.input.matches(":disabled");
       }
       /**
        * Calls a lifecycle callback

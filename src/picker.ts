@@ -118,6 +118,9 @@ export class MDTimePicker {
         picker.clockHolder.buttonsHolder.btnOk.addEventListener('click', () => {
             const selected = this.selected
 
+            // the input may have been disabled while the picker was open
+            if (this.isInputDisabled()) return this.hide()
+
             if (this.isDisabled(selected.getHour(), selected.getMinutes(), false)) return
 
             this.setValue(selected)
@@ -132,6 +135,8 @@ export class MDTimePicker {
 
         if (this.config.clearBtn) {
             picker.clockHolder.buttonsHolder.btnClear.addEventListener('click', () => {
+                if (this.isInputDisabled()) return this.hide()
+
                 this.input.value = ''
                 setAttributes(this.input, { value: '', 'data-time': null })
 
@@ -307,6 +312,8 @@ export class MDTimePicker {
      * Shows the time picker
      */
     show(): void {
+        if (this.isInputDisabled()) return
+
         if (this.input.value === '') this.time = this.getSystemTime()
 
         this.resetSelected()
@@ -527,6 +534,13 @@ export class MDTimePicker {
         triggerChange(this.input, data)
 
         this.config.events.timeChanged?.call(this, data, this)
+    }
+
+    /**
+     * `true` if the input is disabled, directly or through a disabled `<fieldset>`
+     */
+    private isInputDisabled(): boolean {
+        return this.input.disabled || this.input.matches(':disabled')
     }
 
     /**

@@ -156,6 +156,10 @@ export declare class MDTimePicker {
      */
     private triggerChange;
     /**
+     * `true` if the input is disabled, directly or through a disabled `<fieldset>`
+     */
+    private isInputDisabled;
+    /**
      * Calls a lifecycle callback
      * @param name Callback name
      */

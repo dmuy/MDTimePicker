@@ -165,6 +165,41 @@ describe('MDTimePicker', () => {
         expect(el.hasAttribute('data-time')).toBe(false)
     })
 
+    it.each(['btnOk', 'btnClear'] as const)('%s does not update an input disabled while the picker is open', button => {
+        const el = input('10:00 AM'), timeChanged = vi.fn(), onChange = vi.fn()
+
+        el.addEventListener('change', onChange)
+        mdtimepicker(el, { clearBtn: true, events: { timeChanged } })
+
+        const picker = pickerOf(el)
+
+        picker.show()
+        vi.runAllTimers()
+        picker.setHour(14)
+
+        el.disabled = true
+        picker.timepicker.clockHolder.buttonsHolder[button].click()
+        vi.runAllTimers()
+
+        expect(el.value).toBe('10:00 AM')
+        expect(el.getAttribute('data-time')).toBe('10:00:00.000')
+        expect(timeChanged).not.toHaveBeenCalled()
+        expect(onChange).not.toHaveBeenCalled()
+        expect(picker.visible).toBe(false)
+    })
+
+    it('does not show for a disabled input', () => {
+        const el = input()
+
+        mdtimepicker(el)
+        el.disabled = true
+        mdtimepicker(el, 'show')
+        vi.runAllTimers()
+
+        expect(pickerOf(el).visible).toBe(false)
+        expect(document.body.hasAttribute('mdtimepicker-display')).toBe(false)
+    })
+
     it('respects min and max times', () => {
         const el = input('', { 'data-mintime': '9:30 AM', 'data-maxtime': '5:00 PM' })
 
