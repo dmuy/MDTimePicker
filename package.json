@@ -1,12 +1,14 @@
 {
     "name": "@dmuy/timepicker",
-    "version": "2.0.2",
+    "version": "3.0.0",
     "description": "Material design inspired time picker plugin for input elements.",
     "keywords": [
         "time-picker",
         "material-design",
         "material-timepicker",
-        "material-time-picker"
+        "material-time-picker",
+        "typescript",
+        "vue"
     ],
     "license": "MIT",
     "author": {
@@ -15,37 +17,96 @@
     },
     "repository": "git://github.com/dmuy/MDTimePicker.git",
     "homepage": "https://dmuy.github.io/MDTimePicker/",
+    "bugs": "https://github.com/dmuy/MDTimePicker/issues",
     "main": "dist/mdtimepicker.js",
+    "module": "dist/mdtimepicker.mjs",
+    "unpkg": "dist/mdtimepicker.min.js",
+    "jsdelivr": "dist/mdtimepicker.min.js",
+    "types": "dist/types/mdtimepicker.d.ts",
+    "exports": {
+        ".": {
+            "import": {
+                "types": "./dist/types/mdtimepicker.d.ts",
+                "default": "./dist/mdtimepicker.mjs"
+            },
+            "require": {
+                "types": "./dist/mdtimepicker.d.cts",
+                "default": "./dist/mdtimepicker.js"
+            }
+        },
+        "./vue-timepicker": {
+            "types": "./dist/types/vue-timepicker.d.ts",
+            "import": "./vue-timepicker.js"
+        },
+        "./vue-timepicker.js": {
+            "types": "./dist/types/vue-timepicker.d.ts",
+            "import": "./vue-timepicker.js"
+        },
+        "./vue3-timepicker": {
+            "types": "./dist/types/vue3-timepicker.d.ts",
+            "import": "./vue3-timepicker.js"
+        },
+        "./vue3-timepicker.js": {
+            "types": "./dist/types/vue3-timepicker.d.ts",
+            "import": "./vue3-timepicker.js"
+        },
+        "./dist/*": "./dist/*",
+        "./package.json": "./package.json"
+    },
+    "sideEffects": [
+        "*.css",
+        "./vue-timepicker.js",
+        "./vue3-timepicker.js"
+    ],
     "files": [
         "dist",
         "vue-timepicker.js",
-        "vue3-timepicker.js"
+        "vue-timepicker.d.ts",
+        "vue3-timepicker.js",
+        "vue3-timepicker.d.ts"
     ],
     "scripts": {
-        "build": "npm run compile && npm run minify",
-        "build-theme": "npm run compile-css && npm run minify-theme-css",
-        "compile": "rollup --config rollup.config.mjs && npm run compile-css",
-        "compile-css": "node-sass -x --output-style=expanded src/mdtimepicker.scss -o=dist && postcss --no-map -u autoprefixer -r dist/mdtimepicker.css",
-        "compile-theme-css": "node-sass -x --output-style=expanded src/themes/_format.scss dist/mdtimepicker-theme.css && postcss --no-map -u autoprefixer -r dist/mdtimepicker-theme.css",
-        "minify": "uglifyjs dist/mdtimepicker.js -c -m -o dist/mdtimepicker.min.js && npm run minify-css",
+        "build": "npm run clean && npm run build:js && npm run build:types && npm run build:css",
+        "clean": "node -e \"for (const f of require('fs').readdirSync('dist')) if (/\\.m?js$/.test(f) || f === 'types' || f === 'chunks') require('fs').rmSync('dist/' + f, { recursive: true })\"",
+        "build:js": "rollup --config rollup.config.mjs",
+        "build:types": "tsc -p tsconfig.build.json && node scripts/finalize-types.mjs",
+        "build:css": "npm run compile-css && npm run minify-css",
+        "build-theme": "npm run compile-theme-css && npm run minify-theme-css",
+        "compile-css": "sass --no-source-map --style=expanded src/mdtimepicker.scss dist/mdtimepicker.css && postcss --no-map -u autoprefixer -r dist/mdtimepicker.css",
+        "compile-theme-css": "sass --no-source-map --style=expanded src/themes/_format.scss dist/mdtimepicker-theme.css && postcss --no-map -u autoprefixer -r dist/mdtimepicker-theme.css",
         "minify-css": "postcss dist/mdtimepicker.css --no-map -o dist/mdtimepicker.min.css --config postcss.config.js",
-        "minify-theme-css": "postcss dist/mdtimepicker-theme.css --no-map -o dist/mdtimepicker-theme.min.css --config postcss.config.js"
+        "minify-theme-css": "postcss dist/mdtimepicker-theme.css --no-map -o dist/mdtimepicker-theme.min.css --config postcss.config.js",
+        "typecheck": "tsc --noEmit",
+        "test": "vitest run",
+        "prepublishOnly": "npm run typecheck && npm test && npm run build"
+    },
+    "browserslist": [
+        "> 0.5%",
+        "last 2 versions",
+        "Firefox ESR",
+        "not dead"
+    ],
+    "peerDependencies": {
+        "vue": "^2.6.0 || ^3.0.0"
+    },
+    "peerDependenciesMeta": {
+        "vue": {
+            "optional": true
+        }
     },
     "devDependencies": {
-        "@babel/core": "^7.21.4",
-        "@babel/plugin-proposal-class-properties": "^7.18.6",
-        "@babel/preset-env": "^7.21.4",
-        "@rollup/plugin-babel": "^6.0.3",
-        "@rollup/plugin-commonjs": "^24.1.0",
-        "@rollup/plugin-node-resolve": "^15.0.2",
-        "autoprefixer": "^10.4.14",
-        "core-js": "^3.30.1",
-        "cssnano": "^6.0.0",
-        "node-sass": "^8.0.0",
-        "postcss": "^8.4.21",
-        "postcss-cli": "^10.1.0",
-        "rollup": "^3.20.2",
-        "uglify-js": "^3.17.4"
-    },
-    "dependencies": {}
+        "@rollup/plugin-terser": "^1.1.0",
+        "autoprefixer": "^10.7.1",
+        "cssnano": "^10.1.1",
+        "esbuild": "^0.28.2",
+        "jsdom": "^31.1.0",
+        "postcss": "^8.5.34",
+        "postcss-cli": "^12.0.0",
+        "rollup": "^4.70.2",
+        "rollup-plugin-esbuild": "^6.2.1",
+        "sass": "^1.109.0",
+        "typescript": "^7.0.2",
+        "vitest": "^5.1.2",
+        "vue": "^3.5.47"
+    }
 }

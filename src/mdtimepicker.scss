@@ -5,131 +5,215 @@
  * Email: dionleeuy@gmail.com
  */
 
- @import url('https://fonts.googleapis.com/css?family=Roboto:400,500&display=swap');
+@use 'sass:meta';
+
+@import url('https://fonts.googleapis.com/css?family=Roboto:400,500&display=swap');
 
  $degrees: -15, 6, 12, 15, 18, 24, 30, 36, 42, 45, 48, 54, 60, 66, 72, 75, 78, 84, 90, 96, 102, 105, 108, 114, 120, 126, 132, 135, 138, 144, 150, 156, 162, 165, 168, 174,
     180, 186, 192, 195, 198, 204, 210, 216, 222, 225, 228, 234, 240, 246, 252, 255, 258, 264, 270, 276, 282, 285, 288, 294, 300, 306, 312, 315, 318, 324, 330, 336, 342,
     348, 354, 360;
 
- .mdtimepicker {
-	position: fixed;
-	top: 0;
-	left: 0;
-	right: 0;
-	bottom: 0;
-	font-family: Roboto, sans-serif;
-	font-size: 14px;
-	background-color: rgba(10,10,10,.65);
-	transition: background-color .28s ease;
+/// Material 3 state layer: a tint of the text color shown on hover and press
+@mixin state-layer {
+    &::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        border-radius: inherit;
+        background-color: currentColor;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .15s linear;
+    }
+
+    &:hover::after { opacity: .08; }
+    &:active::after { opacity: .12; }
+}
+
+.mdtimepicker {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    font-family: Roboto, sans-serif;
+    font-size: 14px;
+    background-color: rgba(0,0,0,.32);
+    transition: background-color .28s ease;
     z-index: 100001;
 
     .mdtp__wrapper {
+        // Material 3 color tokens (baseline palette); themes override them
+        --mdtp-primary: #65558f;
+        --mdtp-on-primary: #fff;
+        --mdtp-primary-container: #cbb8f9;
+        --mdtp-on-primary-container: #4f378a;
+        --mdtp-period: #e5dbfc;
+        --mdtp-on-period: #4f378a;
+        --mdtp-surface: #ece6f0;
+        --mdtp-surface-highest: #e6e0e9;
+        --mdtp-on-surface: #1d1b20;
+        --mdtp-on-surface-variant: #49454f;
+        --mdtp-error: #b3261e;
+
+        // dark mode (`darkMode` option): Material 3 baseline dark palette; themes override the accents.
+        // `theme: 'dark'` is kept as an alias of the default palette in dark mode
+        &.mdtp--dark,
+        &[data-theme='dark'] {
+            --mdtp-primary: #d0bcff;
+            --mdtp-on-primary: #381e72;
+            --mdtp-primary-container: #4f378b;
+            --mdtp-on-primary-container: #eaddff;
+            --mdtp-period: #3e3359;
+            --mdtp-on-period: #eaddff;
+            --mdtp-surface: #2b2930;
+            --mdtp-surface-highest: #36343b;
+            --mdtp-on-surface: #e6e0e9;
+            --mdtp-on-surface-variant: #cac4d0;
+            --mdtp-error: #f2b8b5;
+        }
+
         position: absolute;
         display: flex;
         flex-direction: column;
+        top: 50%;
         left: 50%;
-        bottom: 24px;
-        min-width: 280px;
+        width: 328px;
+        max-height: calc(100% - 16px);
+        box-sizing: border-box;
+        padding: 24px 24px 20px;
         opacity: 1;
         outline: none;
         user-select: none;
-        border-radius: 4px;
-        transform: translateX(-50%) scale(1);
-        box-shadow: 0px 11px 15px -7px rgba(0, 0, 0, 0.2), 0px 24px 38px 3px rgba(0, 0, 0, 0.14), 0px 9px 46px 8px rgba(0, 0, 0, 0.12);
-        transition: transform .28s ease, opacity .28s ease;
-        overflow: hidden;
+        color: var(--mdtp-on-surface);
+        background-color: var(--mdtp-surface);
+        border-radius: 28px;
+        transform: translate(-50%, -50%) scale(1);
+        box-shadow: 0 1px 3px rgba(0,0,0,.3), 0 4px 8px 3px rgba(0,0,0,.15);
+        transition: transform .28s cubic-bezier(.2, 0, 0, 1), opacity .2s ease;
+        overflow-x: hidden;
+        overflow-y: auto;
 
         &.animate {
-            transform: translateX(-50%) scale(1.05);
+            transform: translate(-50%, -50%) scale(.92);
             opacity: 0;
         }
     }
 
     .mdtp__time_holder {
-        display: flex;
-        flex-direction: row;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr) auto;
         align-items: center;
-        justify-content: center;
-        font-size: 46px;
-        padding: 20px 24px;
-        color: rgba(255,255,255,.5);
-        text-align: center;
-        background-color: #1565c0;
+        flex-shrink: 0;
 
-        & > span {
-            display: inline-block;
-            line-height: 48px;
-            cursor: default;
+        .mdtp__headline {
+            grid-column: 1 / -1;
+            margin-bottom: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            line-height: 16px;
+            letter-spacing: .5px;
+            color: var(--mdtp-on-surface-variant);
+        }
 
-            &:not(.mdtp__timedots):not(.mdtp__ampm) {
-                cursor: pointer;
-                margin: 0 4px;
-                transition: color .2s linear;
+        .mdtp__time_h,
+        .mdtp__time_m {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 80px;
+            font-size: 57px;
+            line-height: 64px;
+            letter-spacing: -.25px;
+            border-radius: 8px;
+            background-color: var(--mdtp-surface-highest);
+            cursor: pointer;
+            overflow: hidden;
+            transition: background-color .2s linear, color .2s linear;
+            @include state-layer;
+
+            &.active {
+                color: var(--mdtp-on-primary-container);
+                background-color: var(--mdtp-primary-container);
             }
         }
 
-        .mdtp__time_h.active,
-        .mdtp__time_m.active { color: #fafafa; }
+        .mdtp__timedots {
+            width: 24px;
+            font-size: 57px;
+            line-height: 64px;
+            text-align: center;
+            cursor: default;
+        }
 
-        .mdtp__ampm { 
-            font-size: 18px;
-            cursor: pointer;
-            transition: color .2s linear;
+        .mdtp__ampm {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            width: 52px;
+            height: 80px;
+            margin-left: 12px;
 
-            &:hover {
-                color: #fafafa;
+            span {
+                position: relative;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex: 1 1 0;
+                font-size: 16px;
+                font-weight: 500;
+                letter-spacing: .15px;
+                color: var(--mdtp-on-surface-variant);
+                border-radius: 8px;
+                background-color: var(--mdtp-surface-highest);
+                cursor: pointer;
+                overflow: hidden;
+                transition: background-color .2s linear, color .2s linear;
+                @include state-layer;
+
+                &.active {
+                    color: var(--mdtp-on-period);
+                    background-color: var(--mdtp-period);
+                }
             }
         }
     }
 
     .mdtp__clock_holder {
         position: relative;
-        background-color: #fff;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
 
         .mdtp__clock {
             position: relative;
-            width: 250px;
-            height: 250px;
-            margin: 20px;
+            flex-shrink: 0;
+            width: 256px;
+            height: 256px;
+            margin: 36px 0 24px;
             border-radius: 50%;
-            background-color: #eee;
+            background-color: var(--mdtp-surface-highest);
+            cursor: pointer;
+            // the hand is dragged with touch too, so don't let the browser scroll or zoom
+            touch-action: none;
 
-            .mdtp__am,
-            .mdtp__pm {
-                display: block;
-                position: absolute;
-                bottom: -8px;
-                width: 36px;
-                height: 36px;
-                line-height: 36px;
-                text-align: center;
-                cursor: pointer;
-                border-radius: 50%;
-                border: 1px solid rgba(0,0,0,.1);
-                background: rgba(0,0,0,.05);
-                transition: background-color .2s ease, color .2s;
-                z-index: 3;
-
-                &:hover { background-color: rgba(0,0,0,.1); }
-
-                &.active {
-                    color: #fafafa;
-                    background-color: #1565c0;
-                }
-            }
-
-            .mdtp__am { left: -8px; }
-
-            .mdtp__pm { right: -8px; }
+            &.dragging,
+            &.dragging .mdtp__digit span { cursor: grabbing; }
 
             .mdtp__clock_dot {
                 position: absolute;
                 top: 50%;
                 left: 50%;
-                padding: 4px;
+                width: 8px;
+                height: 8px;
                 border-radius: 50%;
-                background-color: #1565c0;
-                transform: translate(-50%,-50%);
+                background-color: var(--mdtp-primary);
+                transform: translate(-50%, -50%);
+                z-index: 3;
             }
 
             .mdtp__hour_holder,
@@ -140,7 +224,7 @@
                 height: 100%;
                 opacity: 1;
                 transform: scale(1);
-                transition: transform .35s cubic-bezier(0.4, 0.0, 0.2, 1), opacity .35s ease;
+                transition: transform .35s cubic-bezier(.2, 0, 0, 1), opacity .35s ease;
                 overflow: hidden;
 
                 &.hidden { display: none; }
@@ -161,41 +245,25 @@
                 width: 50%;
                 top: 50%;
                 left: 0;
-                margin-top: -16px;
+                margin-top: -24px;
+                font-size: 16px;
+                letter-spacing: .5px;
                 transform-origin: right center;
                 z-index: 1;
 
-                span { 
+                span {
+                    position: relative;
                     display: inline-block;
-                    width: 32px;
-                    height: 32px;
-                    line-height: 32px;
+                    width: 48px;
+                    height: 48px;
+                    line-height: 48px;
                     margin-left: 8px;
                     text-align: center;
                     border-radius: 50%;
-                    cursor: pointer;
-                    transition: background-color .28s, color .14s;
+                    transition: background-color .2s, color .15s;
                 }
 
-                &.inner--digit {
-                    width: 36%;
-                    left: 14%;
-                    z-index: 2;
-                }
-
-                &.active span,
-                &:not(.digit--disabled) span:hover {
-                    background-color: #1565c0 !important;
-                    color: #fff;
-                    z-index: 2;
-                }
-
-                &.digit--disabled span {
-                    color: rgb(200,200,200);
-                    cursor: not-allowed;
-                    background-color: transparent !important;
-                }
-
+                // the hand: from the centre to the middle of the selection handle, which covers its end
                 &.active:before {
                     content: '';
                     display: block;
@@ -203,80 +271,92 @@
                     top: calc(50% - 1px);
                     right: 0;
                     height: 2px;
-                    width: calc(100% - 40px);
-                    background-color: #1565c0;
+                    width: calc(100% - 32px);
+                    background-color: var(--mdtp-primary);
+                }
+
+                &.active {
+                    z-index: 2;
+
+                    span {
+                        color: var(--mdtp-on-primary);
+                        background-color: var(--mdtp-primary);
+                    }
+                }
+
+                &.digit--disabled span {
+                    opacity: .38;
+                    cursor: not-allowed;
+                }
+
+                &.inner--digit {
+                    width: 36%;
+                    left: 14%;
+                    margin-top: -20px;
+                    font-size: 14px;
+
+                    span {
+                        width: 40px;
+                        height: 40px;
+                        line-height: 40px;
+                        margin-left: 4px;
+                    }
+
+                    &.active:before { width: calc(100% - 24px); }
                 }
             }
 
-            .mdtp__minute_holder {
-                .mdtp__digit {
-                    font-size: 13px;
+            .mdtp__hour_holder .mdtp__digit,
+            .mdtp__minute_holder .mdtp__digit.marker {
+                &:not(.digit--disabled):not(.active) span { @include state-layer; }
+            }
 
-                    &:not(.marker) {
-                        margin-top: -6px;
-                        height: 12px;
-
-                        span {
-                            width: 12px;
-                            height: 12px;
-                            line-height: 12px;
-                            margin-left: 14px;
-                        }
-                    }
-
-                    &:not(.marker).active:before { width: calc(100% - 26px); }
-
-                    &.marker {
-                        margin-top: -12px;
-
-                        span {
-                            width: 24px;
-                            height: 24px;
-                            line-height: 24px;
-                            margin-left: 10px;
-                        }
-                    }
-
-                    &.marker.active:before { width: calc(100% - 34px); }
-                }
+            // minutes between the labelled markers: a dot in the middle of the handle
+            .mdtp__minute_holder .mdtp__digit:not(.marker).active span:before {
+                content: '';
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                width: 4px;
+                height: 4px;
+                margin: -2px 0 0 -2px;
+                border-radius: 50%;
+                background-color: var(--mdtp-on-primary);
             }
         }
     }
 
     .mdtp__buttons {
-        padding: 0 10px 10px;
-        text-align: right;
+        display: flex;
+        justify-content: flex-end;
+        align-self: stretch;
+        gap: 8px;
 
         .mdtp__button {
-            display: inline-block;
-            padding: 0 16px;
-            min-width: 40px;
-            text-align: center;
-            text-transform: uppercase;
-            line-height: 32px;
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 48px;
+            height: 40px;
+            padding: 0 12px;
+            box-sizing: border-box;
+            font-size: 14px;
             font-weight: 500;
+            letter-spacing: .1px;
+            color: var(--mdtp-primary);
+            border-radius: 20px;
             cursor: pointer;
-            color: #1565c0;
-            border-radius: 4px;
-            transition: background-color .2s linear;
-
-            &:hover { background-color: rgba(0,0,0,.1); }
-
-            &:active { background-color: rgba(0,0,0,.2); }
+            overflow: hidden;
+            @include state-layer;
 
             &.clear-btn {
-                float: left;
-                color: #ef5350 !important;
+                margin-right: auto;
+                color: var(--mdtp-error);
             }
         }
-
-        &:after {
-            content: '';
-            display: block;
-            clear: both;
-        }
     }
-    
+
     &.hidden { display: none; }
     &.animate { background-color: transparent; }
 }
@@ -293,36 +373,40 @@
 
 body[mdtimepicker-display='on'] { overflow: hidden; }
 
-@media (max-height: 360px) {
+// landscape: time selector on the left, dial on the right
+@media (max-height: 540px) and (min-width: 560px) {
     .mdtimepicker {
         .mdtp__wrapper {
             flex-direction: row;
-            bottom: 8px;
+            align-items: flex-start;
+            width: auto;
         }
 
-        .mdtp__time_holder { 
-            width: 160px;
-            padding: 20px;
+        .mdtp__time_holder {
+            width: 216px;
+            grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr);
+
+            .mdtp__ampm {
+                grid-column: 1 / -1;
+                width: auto;
+                flex-direction: row;
+                height: 40px;
+                margin: 12px 0 0;
+            }
         }
 
-        .mdtp__clock {
-            .mdtp__am, .mdtp__pm { bottom: -4px; }
+        .mdtp__clock_holder {
+            margin-left: 52px;
 
-            .mdtp__am { left: -4px; }
-            .mdtp__pm { right: -4px; }
+            .mdtp__clock { margin: 0 0 16px; }
         }
     }
 }
 
-@media (max-height: 320px) {
-    .mdtimepicker .mdtp__wrapper { bottom: 0; }
-}
-
 // themes
-@import './themes/red.scss';
-@import './themes/green.scss';
-@import './themes/blue.scss';
-@import './themes/teal.scss';
-@import './themes/purple.scss';
-@import './themes/indigo.scss';
-@import './themes/dark.scss';
+@include meta.load-css('themes/red');
+@include meta.load-css('themes/green');
+@include meta.load-css('themes/blue');
+@include meta.load-css('themes/teal');
+@include meta.load-css('themes/purple');
+@include meta.load-css('themes/indigo');
