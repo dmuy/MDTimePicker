@@ -1,17 +1,20 @@
-.mdtp__wrapper[data-theme=yellow] .mdtp__time_holder {
-  background-color: #F9A825;
+.mdtp__wrapper[data-theme=yellow] {
+  --mdtp-primary: #7c5800;
+  --mdtp-on-primary: #fff;
+  --mdtp-primary-container: rgb(216, 205, 179);
+  --mdtp-on-primary-container: rgb(74, 53, 0);
+  --mdtp-period: rgb(229, 222, 204);
+  --mdtp-on-period: rgb(74, 53, 0);
+  --mdtp-surface: rgb(236, 234, 230);
+  --mdtp-surface-highest: rgb(223, 221, 217);
 }
-.mdtp__wrapper[data-theme=yellow] .mdtp__clock .mdtp__am.active,
-.mdtp__wrapper[data-theme=yellow] .mdtp__clock .mdtp__pm.active,
-.mdtp__wrapper[data-theme=yellow] .mdtp__clock .mdtp__clock_dot {
-  background-color: #F9A825;
-}
-.mdtp__wrapper[data-theme=yellow] .mdtp__clock .mdtp__digit.active span, .mdtp__wrapper[data-theme=yellow] .mdtp__clock .mdtp__digit:not(.digit--disabled) span:hover {
-  background-color: #F9A825 !important;
-}
-.mdtp__wrapper[data-theme=yellow] .mdtp__clock .mdtp__digit.active:before {
-  background-color: #F9A825;
-}
-.mdtp__wrapper[data-theme=yellow] .mdtp__button {
-  color: #F9A825;
+.mdtp__wrapper[data-theme=yellow].mdtp--dark {
+  --mdtp-primary: rgb(203, 188, 153);
+  --mdtp-on-primary: rgb(56, 40, 0);
+  --mdtp-primary-container: rgb(93, 66, 0);
+  --mdtp-on-primary-container: rgb(235, 230, 217);
+  --mdtp-period: rgb(71, 59, 28);
+  --mdtp-on-period: rgb(235, 230, 217);
+  --mdtp-surface: rgb(46, 44, 40);
+  --mdtp-surface-highest: rgb(57, 56, 51);
 }

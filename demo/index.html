@@ -45,7 +45,7 @@
 		</div>
 		<h2>Time picker</h2>
 		<input type="text" class="timepicker" id="picker1" data-mintime="now">
-		<input type="text" class="timepicker" id="picker2" data-theme="dark">
+		<input type="text" class="timepicker" id="picker2" data-theme="purple" data-dark-mode>
 		<div id="logger">
 			<span>Logger:</span>
 			<textarea id="loggerTxt" rows="10" disabled></textarea>
@@ -53,7 +53,7 @@
 	</div>
 	<script type="text/javascript" src="../dist/mdtimepicker.js"></script>
 	<script type="text/javascript">
-	mdtimepicker.defaults({ theme: 'green', hourPadding: true, clearBtn: true });
+	mdtimepicker.defaults({ hourPadding: true, clearBtn: true });
 	function log (message) {
 		document.querySelector('#loggerTxt').value = message
 	}

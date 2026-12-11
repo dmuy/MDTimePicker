@@ -53,6 +53,58 @@ describe('mdtimepicker()', () => {
         expect(pickerOf(el).timepicker.wrapper.dataset.theme).toBe('red')
     })
 
+    it('applies dark mode alongside the theme, with data-dark-mode taking precedence', () => {
+        const plain = input(), dark = input(), on = input('', { 'data-dark-mode': '' }), off = input('', { 'data-dark-mode': 'false' })
+
+        mdtimepicker(plain, { theme: 'green' })
+        mdtimepicker(dark, { theme: 'green', darkMode: true })
+        mdtimepicker(on)
+        mdtimepicker(off, { darkMode: true })
+
+        const isDark = (el: PickerHost) => pickerOf(el).timepicker.wrapper.classList.contains('mdtp--dark')
+
+        expect(isDark(plain)).toBe(false)
+        expect(isDark(dark)).toBe(true)
+        expect(pickerOf(dark).timepicker.wrapper.dataset.theme).toBe('green')
+        expect(isDark(on)).toBe(true)
+        expect(isDark(off)).toBe(false)
+    })
+
+    it("follows the system color scheme with darkMode 'auto'", () => {
+        const listeners = new Set<(e: MediaQueryListEvent) => void>()
+        const query = {
+            matches: true,
+            addEventListener: (_: string, fn: (e: MediaQueryListEvent) => void) => listeners.add(fn),
+            removeEventListener: (_: string, fn: (e: MediaQueryListEvent) => void) => listeners.delete(fn)
+        }
+        const matchMedia = vi.fn(() => query)
+
+        vi.stubGlobal('matchMedia', matchMedia)
+
+        try {
+            const el = input(), attr = input('', { 'data-dark-mode': 'auto' })
+
+            mdtimepicker(el, { darkMode: 'auto' })
+            mdtimepicker(attr)
+
+            const isDark = (e: PickerHost) => pickerOf(e).timepicker.wrapper.classList.contains('mdtp--dark')
+
+            expect(matchMedia).toHaveBeenCalledWith('(prefers-color-scheme: dark)')
+            expect(isDark(el)).toBe(true)
+            expect(isDark(attr)).toBe(true)
+
+            listeners.forEach(fn => fn({ matches: false } as MediaQueryListEvent))
+            expect(isDark(el)).toBe(false)
+            expect(isDark(attr)).toBe(false)
+
+            mdtimepicker(el, 'destroy')
+            mdtimepicker(attr, 'destroy')
+            expect(listeners.size).toBe(0)
+        } finally {
+            vi.unstubAllGlobals()
+        }
+    })
+
     it('falls back to system time for an unparsable value', () => {
         const el = input('garbage')
 

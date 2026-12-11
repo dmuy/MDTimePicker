@@ -1,23 +1,10 @@
-$theme: 'yellow';
-$color: #F9A825;
+// Custom theme template: set the name and color, then run `npm run build-theme`.
+// Pick a primary dark enough for white text on top of it.
+@use 'theme';
 
-.mdtp__wrapper[data-theme='#{$theme}'] {
-    .mdtp__time_holder { background-color: $color; }
+@include theme.theme('yellow', #7c5800);
 
-    .mdtp__clock {
-        .mdtp__am.active,
-        .mdtp__pm.active,
-        .mdtp__clock_dot { background-color: $color; }
-
-        .mdtp__digit {
-            &.active span,
-            &:not(.digit--disabled) span:hover {
-                background-color: $color !important;
-            }
-
-            &.active:before { background-color: $color; }
-        }
-    }
-
-    .mdtp__button { color: $color; }
-}
+// Any token can be overridden too:
+// @include theme.theme('yellow', #7c5800) {
+//     --mdtp-primary-container: #ffdea6;
+// }

@@ -47,6 +47,41 @@ mdtimepicker('#picker', 'setValue', '13:30')
 | Vue 2 plugin | `@dmuy/timepicker/vue-timepicker` |
 | Vue 3 plugin | `@dmuy/timepicker/vue3-timepicker` (also exports `MdTimePicker` and `vMdTimePicker`) |
 
+## Theming
+The picker follows the Material 3 time picker. Built-in themes: `blue` (default), `red`, `green`, `teal`, `purple` (the Material 3 baseline palette) and `indigo`.
+
+Every theme has a dark variant, turned on with the `darkMode` option or per input with the `data-dark-mode` attribute (`data-dark-mode="false"` turns it off). Set either to `'auto'` to follow the system setting (`prefers-color-scheme`), switching live when it changes:
+
+```js
+mdtimepicker('#picker', { theme: 'teal', darkMode: true })
+mdtimepicker('#other', { theme: 'teal', darkMode: 'auto' })
+```
+
+```html
+<input class="mdtimepicker-input" data-theme="teal" data-dark-mode>
+<input class="mdtimepicker-input" data-theme="teal" data-dark-mode="auto">
+```
+
+The picker's colors are CSS custom properties, so a theme can also be written in plain CSS:
+
+```css
+.mdtp__wrapper[data-theme='brand'] {
+    --mdtp-primary: #00639b;              /* hand, selected digit, buttons */
+    --mdtp-on-primary: #fff;
+    --mdtp-primary-container: #cde5ff;    /* active hour/minute box */
+    --mdtp-on-primary-container: #001d32;
+    --mdtp-period: #e6f0fa;               /* selected AM/PM */
+    --mdtp-on-period: #001d32;
+    --mdtp-surface: #eef1f6;              /* dialog */
+    --mdtp-surface-highest: #e1e2e8;      /* dial, inactive hour/minute box */
+    --mdtp-on-surface: #1a1c1e;
+    --mdtp-on-surface-variant: #42474e;
+    --mdtp-error: #ba1a1a;                /* Clear button */
+}
+```
+
+Any property left out falls back to the default palette. Dark mode adds the `mdtp--dark` class to the wrapper, so a theme's dark variant goes in a `.mdtp__wrapper[data-theme='brand'].mdtp--dark` rule. To derive a theme, light and dark, from a single color with Sass instead, edit `src/themes/_format.scss` and run `npm run build-theme`.
+
 ## Upgrading from v2
 * The `timechanged` event is now dispatched on the input (v2 dispatched `datechanged`), with the data on `event.detail` and on `event.data`. The `change` event now bubbles, and the `onchange` event is no longer dispatched.
 * The Vue 3 plugin's `<mdtimepicker>` component and `v-mdtimepicker` directive now work as they do in Vue 2.
@@ -55,6 +90,8 @@ mdtimepicker('#picker', 'setValue', '13:30')
 * Calling an unknown method name (`mdtimepicker(el, 'nope')`) throws instead of failing with a `TypeError`. Internal methods (`_switchView`, etc.) are no longer callable this way.
 * `is24hour` set through `mdtimepicker.defaults()` now also defaults `format` to `hh:mm`.
 * Internet Explorer is no longer supported.
+* The `dark` theme is replaced by the `darkMode` option, which works with any theme. `theme: 'dark'` still works and gives the default palette in dark mode.
+* The picker now follows the Material 3 design: a "Select time" headline, hour and minute input boxes, an AM/PM selector beside them (no longer inside the dial), a larger dial, and "Cancel" / "OK" buttons in sentence case. The hour in the header is always zero-padded. Custom theme CSS written for v2 needs to be rewritten with the `--mdtp-*` properties above.
 
 ## Development
 ```sh

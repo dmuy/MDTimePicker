@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import mdtimepicker, { type TimePickerOptions } from './mdtimepicker.js'
 import type { MDTimePicker, PickerHost } from './picker.js'
 
-const SIZE = 250, CENTER = SIZE / 2
-const OUTER = CENTER - 24          // radius of the outer digits
+const SIZE = 256, CENTER = SIZE / 2
+const OUTER = CENTER - 32          // radius of the outer digits
 const INNER = SIZE * 0.36 - 24     // radius of the inner (24-hour) digits
 
 function setup(value: string, options: TimePickerOptions = {}, attrs: Record<string, string> = {}): MDTimePicker {
@@ -163,16 +163,13 @@ describe('clock hand dragging', () => {
         expect(picker.activeView).toBe('hours')
     })
 
-    it('ignores moves without a pressed pointer and presses on AM/PM', () => {
+    it('ignores moves without a pressed pointer', () => {
         const picker = setup('10:00 AM')
 
         pointer(picker, 'pointermove', 90)
         expect(picker.selected.hour).toBe(10)
 
-        pointer(picker, 'pointerdown', 90, OUTER, picker.timepicker.clockHolder.pm)
-        expect(picker.selected.hour).toBe(10)
-
-        picker.timepicker.clockHolder.pm.click()
+        picker.timepicker.timeHolder.pm.click()
         expect(picker.selected.hour).toBe(22)
     })
 

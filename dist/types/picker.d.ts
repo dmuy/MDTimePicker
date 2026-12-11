@@ -31,15 +31,16 @@ export declare class MDTimePicker {
         wrapper: HTMLDivElement;
         timeHolder: {
             wrapper: HTMLElement;
+            headline: HTMLDivElement;
             hour: HTMLSpanElement;
             dots: HTMLSpanElement;
             minute: HTMLSpanElement;
-            am_pm: HTMLSpanElement;
+            am_pm: HTMLDivElement;
+            am: HTMLSpanElement;
+            pm: HTMLSpanElement;
         };
         clockHolder: {
             wrapper: HTMLElement;
-            am: HTMLSpanElement;
-            pm: HTMLSpanElement;
             clock: {
                 wrapper: HTMLDivElement;
                 dot: HTMLSpanElement;
@@ -58,6 +59,9 @@ export declare class MDTimePicker {
     private mTimeout;
     private visibilityTimeout;
     private readonly wasReadOnly;
+    /** System color scheme query, watched while `darkMode` is `'auto'` */
+    private darkQuery;
+    private readonly onSchemeChange;
     /** Hour digits with their clockwise angle from 12 o'clock, used to map pointer positions */
     private readonly hourPositions;
     /** Pointer currently dragging the clock hand */
@@ -146,6 +150,10 @@ export declare class MDTimePicker {
      * Builds the time picker elements
      */
     private setup;
+    /**
+     * Applies dark mode; with `'auto'`, follows the system color scheme as it changes
+     */
+    private setupDarkMode;
     /**
      * Sets the disabled digits of the clock
      * @param view View name

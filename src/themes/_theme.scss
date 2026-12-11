@@ -1,0 +1,56 @@
+@use 'sass:color';
+@use 'sass:math';
+
+/// Mixes two colors, rounded to whole channels for tidy output
+@function mix($a, $b, $weight) {
+    $c: color.mix($a, $b, $weight);
+
+    @return rgb(
+        math.round(color.channel($c, 'red', $space: rgb)),
+        math.round(color.channel($c, 'green', $space: rgb)),
+        math.round(color.channel($c, 'blue', $space: rgb))
+    );
+}
+
+/// Material 3 color tokens of the time picker, derived from a primary color.
+/// Every token is a CSS custom property, so any of them can also be overridden by hand.
+/// @param {Color} $primary Primary color (hand, selected digit, active hour/minute, buttons)
+@mixin palette($primary) {
+    --mdtp-primary: #{$primary};
+    --mdtp-on-primary: #fff;
+    --mdtp-primary-container: #{mix($primary, #fff, 30%)};
+    --mdtp-on-primary-container: #{mix($primary, #000, 60%)};
+    // selected AM/PM: a lighter tint than the active hour/minute box
+    --mdtp-period: #{mix($primary, #fff, 20%)};
+    --mdtp-on-period: #{mix($primary, #000, 60%)};
+    --mdtp-surface: #{mix($primary, #f2f2f2, 5%)};
+    --mdtp-surface-highest: #{mix($primary, #e4e4e4, 5%)};
+}
+
+/// Dark mode tokens derived from a primary color: light accents on dark surfaces.
+/// The text colors that don't depend on the primary come from the base `.mdtp--dark` rule.
+/// @param {Color} $primary Primary color, as given to `palette`
+@mixin dark-palette($primary) {
+    --mdtp-primary: #{mix($primary, #fff, 40%)};
+    --mdtp-on-primary: #{mix($primary, #000, 45%)};
+    --mdtp-primary-container: #{mix($primary, #000, 75%)};
+    --mdtp-on-primary-container: #{mix($primary, #fff, 15%)};
+    // selected AM/PM: a subtler tint than the active hour/minute box
+    --mdtp-period: #{mix($primary, #2b2b2b, 35%)};
+    --mdtp-on-period: #{mix($primary, #fff, 15%)};
+    --mdtp-surface: #{mix($primary, #2a2a2a, 5%)};
+    --mdtp-surface-highest: #{mix($primary, #363636, 5%)};
+}
+
+/// Emits a time picker theme, with its dark variant (`darkMode` option)
+/// @param {String} $name Theme name, as given to the `theme` option or `data-theme`
+/// @param {Color} $primary Primary color
+/// @content Overrides of the light tokens; override dark ones in a `[data-theme='name'].mdtp--dark` rule
+@mixin theme($name, $primary) {
+    .mdtp__wrapper[data-theme='#{$name}'] {
+        @include palette($primary);
+        @content;
+
+        &.mdtp--dark { @include dark-palette($primary); }
+    }
+}

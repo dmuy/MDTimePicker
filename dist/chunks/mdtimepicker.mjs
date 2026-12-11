@@ -19,6 +19,7 @@ const DEFAULTS = Object.freeze({
   timeFormat: "hh:mm:ss.000",
   format: "h:mm tt",
   theme: "blue",
+  darkMode: false,
   hourPadding: false,
   clearBtn: false,
   is24hour: false,
@@ -219,15 +220,16 @@ class MDTimePicker {
       wrapper: createElem("div", { class: "mdtp__wrapper", tabindex: 0 }),
       timeHolder: {
         wrapper: createElem("section", { class: "mdtp__time_holder" }),
+        headline: createElem("div", { class: "mdtp__headline" }, "Select time"),
         hour: createElem("span", { class: "mdtp__time_h" }, "12"),
         dots: createElem("span", { class: "mdtp__timedots" }, ":"),
         minute: createElem("span", { class: "mdtp__time_m" }, "00"),
-        am_pm: createElem("span", { class: "mdtp__ampm" }, "AM")
+        am_pm: createElem("div", { class: "mdtp__ampm" }),
+        am: createElem("span", { class: "mdtp__am" }, "AM"),
+        pm: createElem("span", { class: "mdtp__pm" }, "PM")
       },
       clockHolder: {
         wrapper: createElem("section", { class: "mdtp__clock_holder" }),
-        am: createElem("span", { class: "mdtp__am" }, "AM"),
-        pm: createElem("span", { class: "mdtp__pm" }, "PM"),
         clock: {
           wrapper: createElem("div", { class: "mdtp__clock" }),
           dot: createElem("span", { class: "mdtp__clock_dot" }),
@@ -237,10 +239,15 @@ class MDTimePicker {
         buttonsHolder: {
           wrapper: createElem("div", { class: "mdtp__buttons" }),
           btnClear: createElem("span", { class: "mdtp__button clear-btn" }, "Clear"),
-          btnOk: createElem("span", { class: "mdtp__button ok" }, "Ok"),
+          btnOk: createElem("span", { class: "mdtp__button ok" }, "OK"),
           btnCancel: createElem("span", { class: "mdtp__button cancel" }, "Cancel")
         }
       }
+    };
+    /** System color scheme query, watched while `darkMode` is `'auto'` */
+    this.darkQuery = null;
+    this.onSchemeChange = (e) => {
+      toggleClass(this.timepicker.wrapper, "mdtp--dark", e.matches);
     };
     /** Hour digits with their clockwise angle from 12 o'clock, used to map pointer positions */
     this.hourPositions = [];
@@ -269,15 +276,10 @@ class MDTimePicker {
     picker.wrapper.addEventListener("keydown", (e) => {
       if (e.key === "Escape") this.hide();
     });
-    if (!config.is24hour) {
-      picker.timeHolder.am_pm.addEventListener("click", () => {
-        this.setPeriod(this.selected.getPeriod() === "AM" ? "pm" : "am");
-      });
-    }
-    picker.clockHolder.am.addEventListener("click", () => {
+    picker.timeHolder.am.addEventListener("click", () => {
       if (this.selected.getPeriod() !== "AM") this.setPeriod("am");
     });
-    picker.clockHolder.pm.addEventListener("click", () => {
+    picker.timeHolder.pm.addEventListener("click", () => {
       if (this.selected.getPeriod() !== "PM") this.setPeriod("pm");
     });
     picker.timeHolder.hour.addEventListener("click", () => {
@@ -323,7 +325,7 @@ class MDTimePicker {
     const is12Hour = !this.config.is24hour;
     this.selected.setHour(hour);
     const selectedH = this.selected.getHour(is12Hour);
-    this.timepicker.timeHolder.hour.textContent = is12Hour ? String(selectedH) : this.selected.format("hh");
+    this.timepicker.timeHolder.hour.textContent = pad(selectedH);
     this.timepicker.clockHolder.clock.hours.querySelectorAll(".mdtp__digit").forEach((div) => {
       toggleClass(div, "active", Number(div.dataset.hour) === selectedH);
     });
@@ -350,9 +352,8 @@ class MDTimePicker {
     if (this.selected.getPeriod() !== period.toUpperCase()) this.selected.invert();
     const selectedPeriod = this.selected.getPeriod();
     this.setDisabled(this.activeView);
-    this.timepicker.timeHolder.am_pm.textContent = selectedPeriod;
-    toggleClass(this.timepicker.clockHolder.am, "active", selectedPeriod === "AM");
-    toggleClass(this.timepicker.clockHolder.pm, "active", selectedPeriod === "PM");
+    toggleClass(this.timepicker.timeHolder.am, "active", selectedPeriod === "AM");
+    toggleClass(this.timepicker.timeHolder.pm, "active", selectedPeriod === "PM");
   }
   /**
    * Sets the value of the time picker
@@ -484,6 +485,7 @@ class MDTimePicker {
    * Removes the time picker and restores the input element
    */
   destroy() {
+    var _a;
     clearTimeout(this.hTimeout);
     clearTimeout(this.mTimeout);
     clearTimeout(this.visibilityTimeout);
@@ -493,6 +495,8 @@ class MDTimePicker {
     this.input.removeEventListener("click", this.onInputClick);
     this.input.removeEventListener("keydown", this.onInputKeydown);
     this.timepicker.overlay.remove();
+    (_a = this.darkQuery) == null ? void 0 : _a.removeEventListener("change", this.onSchemeChange);
+    this.darkQuery = null;
     delete this.input[MDTP_DATA];
   }
   /**
@@ -500,8 +504,11 @@ class MDTimePicker {
    */
   setup() {
     const picker = this.timepicker, wrapper = picker.wrapper, time = picker.timeHolder, clock = picker.clockHolder, is24hour = this.config.is24hour;
-    time.wrapper.append(time.hour, time.dots, time.minute);
-    if (!is24hour) time.wrapper.appendChild(time.am_pm);
+    time.wrapper.append(time.headline, time.hour, time.dots, time.minute);
+    if (!is24hour) {
+      time.am_pm.append(time.am, time.pm);
+      time.wrapper.appendChild(time.am_pm);
+    }
     wrapper.appendChild(time.wrapper);
     const hours = is24hour ? 24 : 12;
     for (let i = 0; i < hours; i++) {
@@ -524,7 +531,6 @@ class MDTimePicker {
       }
       clock.clock.minutes.appendChild(minute);
     }
-    if (!is24hour) clock.clock.wrapper.append(clock.am, clock.pm);
     this.bindClockPointer();
     clock.clock.wrapper.append(clock.clock.dot, clock.clock.hours, clock.clock.minutes);
     clock.wrapper.appendChild(clock.clock.wrapper);
@@ -533,8 +539,20 @@ class MDTimePicker {
     clock.wrapper.appendChild(clock.buttonsHolder.wrapper);
     wrapper.appendChild(clock.wrapper);
     wrapper.dataset.theme = this.input.dataset.theme || this.config.theme;
+    this.setupDarkMode();
     picker.overlay.appendChild(wrapper);
     return picker.overlay;
+  }
+  /**
+   * Applies dark mode; with `'auto'`, follows the system color scheme as it changes
+   */
+  setupDarkMode() {
+    const attr = this.input.dataset.darkMode, mode = attr === void 0 ? this.config.darkMode : attr === "auto" ? "auto" : attr !== "false";
+    if (mode !== "auto") return toggleClass(this.timepicker.wrapper, "mdtp--dark", mode);
+    if (typeof window.matchMedia !== "function") return;
+    this.darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+    toggleClass(this.timepicker.wrapper, "mdtp--dark", this.darkQuery.matches);
+    this.darkQuery.addEventListener("change", this.onSchemeChange);
   }
   /**
    * Sets the disabled digits of the clock
@@ -594,11 +612,9 @@ class MDTimePicker {
    * the hours view switches to minutes when the pointer is released, as a click on an hour does
    */
   bindClockPointer() {
-    const face = this.timepicker.clockHolder.clock.wrapper, { am, pm } = this.timepicker.clockHolder;
+    const face = this.timepicker.clockHolder.clock.wrapper;
     face.addEventListener("pointerdown", (e) => {
-      const target = e.target;
       if (e.button !== 0 || this.dragPointer !== null) return;
-      if (target && (am.contains(target) || pm.contains(target))) return;
       e.preventDefault();
       this.dragPointer = e.pointerId;
       this.dragSelected = false;
@@ -637,7 +653,7 @@ class MDTimePicker {
     if (distance < rect.width * 0.05) return;
     const angle = (Math.atan2(dx, -dy) * 180 / Math.PI + END_DEG) % END_DEG;
     if (this.activeView === "hours") {
-      const inner = this.config.is24hour && distance < rect.width * 0.43 - 24, digit = this.nearestHourDigit(angle, inner);
+      const inner = this.config.is24hour && distance < rect.width * 0.43 - 28, digit = this.nearestHourDigit(angle, inner);
       if (digit === null) return;
       const hour = this.toHourValue(digit);
       if (this.isDisabled(hour, 0, true)) return;

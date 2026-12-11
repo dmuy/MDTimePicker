@@ -13,121 +13,206 @@
   bottom: 0;
   font-family: Roboto, sans-serif;
   font-size: 14px;
-  background-color: rgba(10, 10, 10, 0.65);
+  background-color: rgba(0, 0, 0, 0.32);
   transition: background-color 0.28s ease;
   z-index: 100001;
+}
+.mdtimepicker .mdtp__wrapper {
+  --mdtp-primary: #65558f;
+  --mdtp-on-primary: #fff;
+  --mdtp-primary-container: #cbb8f9;
+  --mdtp-on-primary-container: #4f378a;
+  --mdtp-period: #e5dbfc;
+  --mdtp-on-period: #4f378a;
+  --mdtp-surface: #ece6f0;
+  --mdtp-surface-highest: #e6e0e9;
+  --mdtp-on-surface: #1d1b20;
+  --mdtp-on-surface-variant: #49454f;
+  --mdtp-error: #b3261e;
+}
+.mdtimepicker .mdtp__wrapper.mdtp--dark, .mdtimepicker .mdtp__wrapper[data-theme=dark] {
+  --mdtp-primary: #d0bcff;
+  --mdtp-on-primary: #381e72;
+  --mdtp-primary-container: #4f378b;
+  --mdtp-on-primary-container: #eaddff;
+  --mdtp-period: #3e3359;
+  --mdtp-on-period: #eaddff;
+  --mdtp-surface: #2b2930;
+  --mdtp-surface-highest: #36343b;
+  --mdtp-on-surface: #e6e0e9;
+  --mdtp-on-surface-variant: #cac4d0;
+  --mdtp-error: #f2b8b5;
 }
 .mdtimepicker .mdtp__wrapper {
   position: absolute;
   display: flex;
   flex-direction: column;
+  top: 50%;
   left: 50%;
-  bottom: 24px;
-  min-width: 280px;
+  width: 328px;
+  max-height: calc(100% - 16px);
+  box-sizing: border-box;
+  padding: 24px 24px 20px;
   opacity: 1;
   outline: none;
   -webkit-user-select: none;
      -moz-user-select: none;
           user-select: none;
-  border-radius: 4px;
-  transform: translateX(-50%) scale(1);
-  box-shadow: 0px 11px 15px -7px rgba(0, 0, 0, 0.2), 0px 24px 38px 3px rgba(0, 0, 0, 0.14), 0px 9px 46px 8px rgba(0, 0, 0, 0.12);
-  transition: transform 0.28s ease, opacity 0.28s ease;
-  overflow: hidden;
+  color: var(--mdtp-on-surface);
+  background-color: var(--mdtp-surface);
+  border-radius: 28px;
+  transform: translate(-50%, -50%) scale(1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 4px 8px 3px rgba(0, 0, 0, 0.15);
+  transition: transform 0.28s cubic-bezier(0.2, 0, 0, 1), opacity 0.2s ease;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 .mdtimepicker .mdtp__wrapper.animate {
-  transform: translateX(-50%) scale(1.05);
+  transform: translate(-50%, -50%) scale(0.92);
   opacity: 0;
 }
 .mdtimepicker .mdtp__time_holder {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr) auto;
+  align-items: center;
+  flex-shrink: 0;
+}
+.mdtimepicker .mdtp__time_holder .mdtp__headline {
+  grid-column: 1/-1;
+  margin-bottom: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.5px;
+  color: var(--mdtp-on-surface-variant);
+}
+.mdtimepicker .mdtp__time_holder .mdtp__time_h,
+.mdtimepicker .mdtp__time_holder .mdtp__time_m {
+  position: relative;
   display: flex;
-  flex-direction: row;
   align-items: center;
   justify-content: center;
-  font-size: 46px;
-  padding: 20px 24px;
-  color: rgba(255, 255, 255, 0.5);
-  text-align: center;
-  background-color: #1565c0;
-}
-.mdtimepicker .mdtp__time_holder > span {
-  display: inline-block;
-  line-height: 48px;
-  cursor: default;
-}
-.mdtimepicker .mdtp__time_holder > span:not(.mdtp__timedots):not(.mdtp__ampm) {
+  height: 80px;
+  font-size: 57px;
+  line-height: 64px;
+  letter-spacing: -0.25px;
+  border-radius: 8px;
+  background-color: var(--mdtp-surface-highest);
   cursor: pointer;
-  margin: 0 4px;
-  transition: color 0.2s linear;
+  overflow: hidden;
+  transition: background-color 0.2s linear, color 0.2s linear;
+}
+.mdtimepicker .mdtp__time_holder .mdtp__time_h::after,
+.mdtimepicker .mdtp__time_holder .mdtp__time_m::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: inherit;
+  background-color: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s linear;
+}
+.mdtimepicker .mdtp__time_holder .mdtp__time_h:hover::after,
+.mdtimepicker .mdtp__time_holder .mdtp__time_m:hover::after {
+  opacity: 0.08;
+}
+.mdtimepicker .mdtp__time_holder .mdtp__time_h:active::after,
+.mdtimepicker .mdtp__time_holder .mdtp__time_m:active::after {
+  opacity: 0.12;
 }
 .mdtimepicker .mdtp__time_holder .mdtp__time_h.active,
 .mdtimepicker .mdtp__time_holder .mdtp__time_m.active {
-  color: #fafafa;
+  color: var(--mdtp-on-primary-container);
+  background-color: var(--mdtp-primary-container);
+}
+.mdtimepicker .mdtp__time_holder .mdtp__timedots {
+  width: 24px;
+  font-size: 57px;
+  line-height: 64px;
+  text-align: center;
+  cursor: default;
 }
 .mdtimepicker .mdtp__time_holder .mdtp__ampm {
-  font-size: 18px;
-  cursor: pointer;
-  transition: color 0.2s linear;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 52px;
+  height: 80px;
+  margin-left: 12px;
 }
-.mdtimepicker .mdtp__time_holder .mdtp__ampm:hover {
-  color: #fafafa;
+.mdtimepicker .mdtp__time_holder .mdtp__ampm span {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 0;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.15px;
+  color: var(--mdtp-on-surface-variant);
+  border-radius: 8px;
+  background-color: var(--mdtp-surface-highest);
+  cursor: pointer;
+  overflow: hidden;
+  transition: background-color 0.2s linear, color 0.2s linear;
+}
+.mdtimepicker .mdtp__time_holder .mdtp__ampm span::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: inherit;
+  background-color: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s linear;
+}
+.mdtimepicker .mdtp__time_holder .mdtp__ampm span:hover::after {
+  opacity: 0.08;
+}
+.mdtimepicker .mdtp__time_holder .mdtp__ampm span:active::after {
+  opacity: 0.12;
+}
+.mdtimepicker .mdtp__time_holder .mdtp__ampm span.active {
+  color: var(--mdtp-on-period);
+  background-color: var(--mdtp-period);
 }
 .mdtimepicker .mdtp__clock_holder {
   position: relative;
-  background-color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 .mdtimepicker .mdtp__clock_holder .mdtp__clock {
   position: relative;
-  width: 250px;
-  height: 250px;
-  margin: 20px;
+  flex-shrink: 0;
+  width: 256px;
+  height: 256px;
+  margin: 36px 0 24px;
   border-radius: 50%;
-  background-color: #eee;
+  background-color: var(--mdtp-surface-highest);
   cursor: pointer;
   touch-action: none;
 }
 .mdtimepicker .mdtp__clock_holder .mdtp__clock.dragging, .mdtimepicker .mdtp__clock_holder .mdtp__clock.dragging .mdtp__digit span {
   cursor: grabbing;
 }
-.mdtimepicker .mdtp__clock_holder .mdtp__clock .mdtp__am,
-.mdtimepicker .mdtp__clock_holder .mdtp__clock .mdtp__pm {
-  display: block;
-  position: absolute;
-  bottom: -8px;
-  width: 36px;
-  height: 36px;
-  line-height: 36px;
-  text-align: center;
-  cursor: pointer;
-  border-radius: 50%;
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  background: rgba(0, 0, 0, 0.05);
-  transition: background-color 0.2s ease, color 0.2s;
-  z-index: 3;
-}
-.mdtimepicker .mdtp__clock_holder .mdtp__clock .mdtp__am:hover,
-.mdtimepicker .mdtp__clock_holder .mdtp__clock .mdtp__pm:hover {
-  background-color: rgba(0, 0, 0, 0.1);
-}
-.mdtimepicker .mdtp__clock_holder .mdtp__clock .mdtp__am.active,
-.mdtimepicker .mdtp__clock_holder .mdtp__clock .mdtp__pm.active {
-  color: #fafafa;
-  background-color: #1565c0;
-}
-.mdtimepicker .mdtp__clock_holder .mdtp__clock .mdtp__am {
-  left: -8px;
-}
-.mdtimepicker .mdtp__clock_holder .mdtp__clock .mdtp__pm {
-  right: -8px;
-}
 .mdtimepicker .mdtp__clock_holder .mdtp__clock .mdtp__clock_dot {
   position: absolute;
   top: 50%;
   left: 50%;
-  padding: 4px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  background-color: #1565c0;
+  background-color: var(--mdtp-primary);
   transform: translate(-50%, -50%);
+  z-index: 3;
 }
 .mdtimepicker .mdtp__clock_holder .mdtp__clock .mdtp__hour_holder,
 .mdtimepicker .mdtp__clock_holder .mdtp__clock .mdtp__minute_holder {
@@ -137,7 +222,7 @@
   height: 100%;
   opacity: 1;
   transform: scale(1);
-  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.35s ease;
+  transition: transform 0.35s cubic-bezier(0.2, 0, 0, 1), opacity 0.35s ease;
   overflow: hidden;
 }
 .mdtimepicker .mdtp__clock_holder .mdtp__clock .mdtp__hour_holder.hidden,
@@ -157,35 +242,22 @@
   width: 50%;
   top: 50%;
   left: 0;
-  margin-top: -16px;
+  margin-top: -24px;
+  font-size: 16px;
+  letter-spacing: 0.5px;
   transform-origin: right center;
   z-index: 1;
 }
 .mdtimepicker .mdtp__clock_holder .mdtp__clock .mdtp__digit span {
+  position: relative;
   display: inline-block;
-  width: 32px;
-  height: 32px;
-  line-height: 32px;
+  width: 48px;
+  height: 48px;
+  line-height: 48px;
   margin-left: 8px;
   text-align: center;
   border-radius: 50%;
-  cursor: pointer;
-  transition: background-color 0.28s, color 0.14s;
-}
-.mdtimepicker .mdtp__clock_holder .mdtp__clock .mdtp__digit.inner--digit {
-  width: 36%;
-  left: 14%;
-  z-index: 2;
-}
-.mdtimepicker .mdtp__clock_holder .mdtp__clock .mdtp__digit.active span, .mdtimepicker .mdtp__clock_holder .mdtp__clock .mdtp__digit:not(.digit--disabled) span:hover {
-  background-color: #1565c0 !important;
-  color: #fff;
-  z-index: 2;
-}
-.mdtimepicker .mdtp__clock_holder .mdtp__clock .mdtp__digit.digit--disabled span {
-  color: rgb(200, 200, 200);
-  cursor: not-allowed;
-  background-color: transparent !important;
+  transition: background-color 0.2s, color 0.15s;
 }
 .mdtimepicker .mdtp__clock_holder .mdtp__clock .mdtp__digit.active:before {
   content: "";
@@ -194,68 +266,113 @@
   top: calc(50% - 1px);
   right: 0;
   height: 2px;
-  width: calc(100% - 40px);
-  background-color: #1565c0;
+  width: calc(100% - 32px);
+  background-color: var(--mdtp-primary);
 }
-.mdtimepicker .mdtp__clock_holder .mdtp__clock .mdtp__minute_holder .mdtp__digit {
-  font-size: 13px;
+.mdtimepicker .mdtp__clock_holder .mdtp__clock .mdtp__digit.active {
+  z-index: 2;
 }
-.mdtimepicker .mdtp__clock_holder .mdtp__clock .mdtp__minute_holder .mdtp__digit:not(.marker) {
-  margin-top: -6px;
-  height: 12px;
+.mdtimepicker .mdtp__clock_holder .mdtp__clock .mdtp__digit.active span {
+  color: var(--mdtp-on-primary);
+  background-color: var(--mdtp-primary);
 }
-.mdtimepicker .mdtp__clock_holder .mdtp__clock .mdtp__minute_holder .mdtp__digit:not(.marker) span {
-  width: 12px;
-  height: 12px;
-  line-height: 12px;
-  margin-left: 14px;
+.mdtimepicker .mdtp__clock_holder .mdtp__clock .mdtp__digit.digit--disabled span {
+  opacity: 0.38;
+  cursor: not-allowed;
 }
-.mdtimepicker .mdtp__clock_holder .mdtp__clock .mdtp__minute_holder .mdtp__digit:not(.marker).active:before {
-  width: calc(100% - 26px);
+.mdtimepicker .mdtp__clock_holder .mdtp__clock .mdtp__digit.inner--digit {
+  width: 36%;
+  left: 14%;
+  margin-top: -20px;
+  font-size: 14px;
 }
-.mdtimepicker .mdtp__clock_holder .mdtp__clock .mdtp__minute_holder .mdtp__digit.marker {
-  margin-top: -12px;
+.mdtimepicker .mdtp__clock_holder .mdtp__clock .mdtp__digit.inner--digit span {
+  width: 40px;
+  height: 40px;
+  line-height: 40px;
+  margin-left: 4px;
 }
-.mdtimepicker .mdtp__clock_holder .mdtp__clock .mdtp__minute_holder .mdtp__digit.marker span {
-  width: 24px;
-  height: 24px;
-  line-height: 24px;
-  margin-left: 10px;
+.mdtimepicker .mdtp__clock_holder .mdtp__clock .mdtp__digit.inner--digit.active:before {
+  width: calc(100% - 24px);
 }
-.mdtimepicker .mdtp__clock_holder .mdtp__clock .mdtp__minute_holder .mdtp__digit.marker.active:before {
-  width: calc(100% - 34px);
+.mdtimepicker .mdtp__clock_holder .mdtp__clock .mdtp__hour_holder .mdtp__digit:not(.digit--disabled):not(.active) span::after,
+.mdtimepicker .mdtp__clock_holder .mdtp__clock .mdtp__minute_holder .mdtp__digit.marker:not(.digit--disabled):not(.active) span::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: inherit;
+  background-color: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s linear;
+}
+.mdtimepicker .mdtp__clock_holder .mdtp__clock .mdtp__hour_holder .mdtp__digit:not(.digit--disabled):not(.active) span:hover::after,
+.mdtimepicker .mdtp__clock_holder .mdtp__clock .mdtp__minute_holder .mdtp__digit.marker:not(.digit--disabled):not(.active) span:hover::after {
+  opacity: 0.08;
+}
+.mdtimepicker .mdtp__clock_holder .mdtp__clock .mdtp__hour_holder .mdtp__digit:not(.digit--disabled):not(.active) span:active::after,
+.mdtimepicker .mdtp__clock_holder .mdtp__clock .mdtp__minute_holder .mdtp__digit.marker:not(.digit--disabled):not(.active) span:active::after {
+  opacity: 0.12;
+}
+.mdtimepicker .mdtp__clock_holder .mdtp__clock .mdtp__minute_holder .mdtp__digit:not(.marker).active span:before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 50%;
+  background-color: var(--mdtp-on-primary);
 }
 .mdtimepicker .mdtp__buttons {
-  padding: 0 10px 10px;
-  text-align: right;
+  display: flex;
+  justify-content: flex-end;
+  align-self: stretch;
+  gap: 8px;
 }
 .mdtimepicker .mdtp__buttons .mdtp__button {
-  display: inline-block;
-  padding: 0 16px;
-  min-width: 40px;
-  text-align: center;
-  text-transform: uppercase;
-  line-height: 32px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  height: 40px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  font-size: 14px;
   font-weight: 500;
+  letter-spacing: 0.1px;
+  color: var(--mdtp-primary);
+  border-radius: 20px;
   cursor: pointer;
-  color: #1565c0;
-  border-radius: 4px;
-  transition: background-color 0.2s linear;
+  overflow: hidden;
 }
-.mdtimepicker .mdtp__buttons .mdtp__button:hover {
-  background-color: rgba(0, 0, 0, 0.1);
+.mdtimepicker .mdtp__buttons .mdtp__button::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: inherit;
+  background-color: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s linear;
 }
-.mdtimepicker .mdtp__buttons .mdtp__button:active {
-  background-color: rgba(0, 0, 0, 0.2);
+.mdtimepicker .mdtp__buttons .mdtp__button:hover::after {
+  opacity: 0.08;
+}
+.mdtimepicker .mdtp__buttons .mdtp__button:active::after {
+  opacity: 0.12;
 }
 .mdtimepicker .mdtp__buttons .mdtp__button.clear-btn {
-  float: left;
-  color: #ef5350 !important;
-}
-.mdtimepicker .mdtp__buttons:after {
-  content: "";
-  display: block;
-  clear: both;
+  margin-right: auto;
+  color: var(--mdtp-error);
 }
 .mdtimepicker.hidden {
   display: none;
@@ -772,196 +889,175 @@ body[mdtimepicker-display=on] {
   overflow: hidden;
 }
 
-@media (max-height: 360px) {
+@media (max-height: 540px) and (min-width: 560px) {
   .mdtimepicker .mdtp__wrapper {
     flex-direction: row;
-    bottom: 8px;
+    align-items: flex-start;
+    width: auto;
   }
   .mdtimepicker .mdtp__time_holder {
-    width: 160px;
-    padding: 20px;
+    width: 216px;
+    grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr);
   }
-  .mdtimepicker .mdtp__clock .mdtp__am, .mdtimepicker .mdtp__clock .mdtp__pm {
-    bottom: -4px;
+  .mdtimepicker .mdtp__time_holder .mdtp__ampm {
+    grid-column: 1/-1;
+    width: auto;
+    flex-direction: row;
+    height: 40px;
+    margin: 12px 0 0;
   }
-  .mdtimepicker .mdtp__clock .mdtp__am {
-    left: -4px;
+  .mdtimepicker .mdtp__clock_holder {
+    margin-left: 52px;
   }
-  .mdtimepicker .mdtp__clock .mdtp__pm {
-    right: -4px;
-  }
-}
-@media (max-height: 320px) {
-  .mdtimepicker .mdtp__wrapper {
-    bottom: 0;
+  .mdtimepicker .mdtp__clock_holder .mdtp__clock {
+    margin: 0 0 16px;
   }
 }
-.mdtp__wrapper[data-theme=red] .mdtp__time_holder {
-  background-color: #c62828;
+.mdtp__wrapper[data-theme=red] {
+  --mdtp-primary: #c62828;
+  --mdtp-on-primary: #fff;
+  --mdtp-primary-container: rgb(238, 191, 191);
+  --mdtp-on-primary-container: rgb(119, 24, 24);
+  --mdtp-period: rgb(244, 212, 212);
+  --mdtp-on-period: rgb(119, 24, 24);
+  --mdtp-surface: rgb(240, 232, 232);
+  --mdtp-surface-highest: rgb(227, 219, 219);
 }
 
-.mdtp__wrapper[data-theme=red] .mdtp__clock .mdtp__am.active,
-.mdtp__wrapper[data-theme=red] .mdtp__clock .mdtp__pm.active,
-.mdtp__wrapper[data-theme=red] .mdtp__clock .mdtp__clock_dot {
-  background-color: #c62828;
+.mdtp__wrapper[data-theme=red].mdtp--dark {
+  --mdtp-primary: rgb(232, 169, 169);
+  --mdtp-on-primary: rgb(89, 18, 18);
+  --mdtp-primary-container: rgb(149, 30, 30);
+  --mdtp-on-primary-container: rgb(246, 223, 223);
+  --mdtp-period: rgb(97, 42, 42);
+  --mdtp-on-period: rgb(246, 223, 223);
+  --mdtp-surface: rgb(50, 42, 42);
+  --mdtp-surface-highest: rgb(61, 53, 53);
 }
 
-.mdtp__wrapper[data-theme=red] .mdtp__clock .mdtp__digit.active span, .mdtp__wrapper[data-theme=red] .mdtp__clock .mdtp__digit:not(.digit--disabled) span:hover {
-  background-color: #c62828 !important;
+.mdtp__wrapper[data-theme=green] {
+  --mdtp-primary: #2e7d32;
+  --mdtp-on-primary: #fff;
+  --mdtp-primary-container: rgb(192, 216, 194);
+  --mdtp-on-primary-container: rgb(28, 75, 30);
+  --mdtp-period: rgb(213, 229, 214);
+  --mdtp-on-period: rgb(28, 75, 30);
+  --mdtp-surface: rgb(232, 236, 232);
+  --mdtp-surface-highest: rgb(219, 223, 219);
 }
 
-.mdtp__wrapper[data-theme=red] .mdtp__clock .mdtp__digit.active:before {
-  background-color: #c62828;
+.mdtp__wrapper[data-theme=green].mdtp--dark {
+  --mdtp-primary: rgb(171, 203, 173);
+  --mdtp-on-primary: rgb(21, 56, 23);
+  --mdtp-primary-container: rgb(35, 94, 38);
+  --mdtp-on-primary-container: rgb(224, 236, 224);
+  --mdtp-period: rgb(44, 72, 45);
+  --mdtp-on-period: rgb(224, 236, 224);
+  --mdtp-surface: rgb(42, 46, 42);
+  --mdtp-surface-highest: rgb(54, 58, 54);
 }
 
-.mdtp__wrapper[data-theme=red] .mdtp__button {
-  color: #c62828;
+.mdtp__wrapper[data-theme=blue] {
+  --mdtp-primary: #1565c0;
+  --mdtp-on-primary: #fff;
+  --mdtp-primary-container: rgb(185, 209, 236);
+  --mdtp-on-primary-container: rgb(13, 61, 115);
+  --mdtp-period: rgb(208, 224, 242);
+  --mdtp-on-period: rgb(13, 61, 115);
+  --mdtp-surface: rgb(231, 235, 239);
+  --mdtp-surface-highest: rgb(218, 222, 226);
 }
 
-.mdtp__wrapper[data-theme=green] .mdtp__time_holder {
-  background-color: #2e7d32;
+.mdtp__wrapper[data-theme=blue].mdtp--dark {
+  --mdtp-primary: rgb(161, 193, 230);
+  --mdtp-on-primary: rgb(9, 45, 86);
+  --mdtp-primary-container: rgb(16, 76, 144);
+  --mdtp-on-primary-container: rgb(220, 232, 246);
+  --mdtp-period: rgb(35, 63, 95);
+  --mdtp-on-period: rgb(220, 232, 246);
+  --mdtp-surface: rgb(41, 45, 50);
+  --mdtp-surface-highest: rgb(52, 56, 61);
 }
 
-.mdtp__wrapper[data-theme=green] .mdtp__clock .mdtp__am.active,
-.mdtp__wrapper[data-theme=green] .mdtp__clock .mdtp__pm.active,
-.mdtp__wrapper[data-theme=green] .mdtp__clock .mdtp__clock_dot {
-  background-color: #2e7d32;
+.mdtp__wrapper[data-theme=teal] {
+  --mdtp-primary: #00695c;
+  --mdtp-on-primary: #fff;
+  --mdtp-primary-container: rgb(179, 210, 206);
+  --mdtp-on-primary-container: rgb(0, 63, 55);
+  --mdtp-period: rgb(204, 225, 222);
+  --mdtp-on-period: rgb(0, 63, 55);
+  --mdtp-surface: rgb(230, 235, 234);
+  --mdtp-surface-highest: rgb(217, 222, 221);
 }
 
-.mdtp__wrapper[data-theme=green] .mdtp__clock .mdtp__digit.active span, .mdtp__wrapper[data-theme=green] .mdtp__clock .mdtp__digit:not(.digit--disabled) span:hover {
-  background-color: #2e7d32 !important;
+.mdtp__wrapper[data-theme=teal].mdtp--dark {
+  --mdtp-primary: rgb(153, 195, 190);
+  --mdtp-on-primary: rgb(0, 47, 41);
+  --mdtp-primary-container: rgb(0, 79, 69);
+  --mdtp-on-primary-container: rgb(217, 233, 231);
+  --mdtp-period: rgb(28, 65, 60);
+  --mdtp-on-period: rgb(217, 233, 231);
+  --mdtp-surface: rgb(40, 45, 45);
+  --mdtp-surface-highest: rgb(51, 57, 56);
 }
 
-.mdtp__wrapper[data-theme=green] .mdtp__clock .mdtp__digit.active:before {
-  background-color: #2e7d32;
+.mdtp__wrapper[data-theme=purple] {
+  --mdtp-primary: #65558f;
+  --mdtp-on-primary: #fff;
+  --mdtp-primary-container: rgb(209, 204, 221);
+  --mdtp-on-primary-container: rgb(61, 51, 86);
+  --mdtp-period: rgb(224, 221, 233);
+  --mdtp-on-period: rgb(61, 51, 86);
+  --mdtp-surface: rgb(235, 234, 237);
+  --mdtp-surface-highest: rgb(222, 221, 224);
+  --mdtp-primary-container: #cbb8f9;
+  --mdtp-on-primary-container: #4f378a;
+  --mdtp-period: #e5dbfc;
+  --mdtp-on-period: #4f378a;
+  --mdtp-surface: #ece6f0;
+  --mdtp-surface-highest: #e6e0e9;
 }
 
-.mdtp__wrapper[data-theme=green] .mdtp__button {
-  color: #2e7d32;
+.mdtp__wrapper[data-theme=purple].mdtp--dark {
+  --mdtp-primary: rgb(193, 187, 210);
+  --mdtp-on-primary: rgb(45, 38, 64);
+  --mdtp-primary-container: rgb(76, 64, 107);
+  --mdtp-on-primary-container: rgb(232, 230, 238);
+  --mdtp-period: rgb(63, 58, 78);
+  --mdtp-on-period: rgb(232, 230, 238);
+  --mdtp-surface: rgb(45, 44, 47);
+  --mdtp-surface-highest: rgb(56, 56, 58);
 }
 
-.mdtp__wrapper[data-theme=blue] .mdtp__time_holder {
-  background-color: #1565c0;
+.mdtp__wrapper[data-theme=purple].mdtp--dark {
+  --mdtp-primary: #d0bcff;
+  --mdtp-on-primary: #381e72;
+  --mdtp-primary-container: #4f378b;
+  --mdtp-on-primary-container: #eaddff;
+  --mdtp-period: #3e3359;
+  --mdtp-on-period: #eaddff;
+  --mdtp-surface: #2b2930;
+  --mdtp-surface-highest: #36343b;
 }
 
-.mdtp__wrapper[data-theme=blue] .mdtp__clock .mdtp__am.active,
-.mdtp__wrapper[data-theme=blue] .mdtp__clock .mdtp__pm.active,
-.mdtp__wrapper[data-theme=blue] .mdtp__clock .mdtp__clock_dot {
-  background-color: #1565c0;
+.mdtp__wrapper[data-theme=indigo] {
+  --mdtp-primary: #283593;
+  --mdtp-on-primary: #fff;
+  --mdtp-primary-container: rgb(191, 194, 223);
+  --mdtp-on-primary-container: rgb(24, 32, 88);
+  --mdtp-period: rgb(212, 215, 233);
+  --mdtp-on-period: rgb(24, 32, 88);
+  --mdtp-surface: rgb(232, 233, 237);
+  --mdtp-surface-highest: rgb(219, 219, 224);
 }
 
-.mdtp__wrapper[data-theme=blue] .mdtp__clock .mdtp__digit.active span, .mdtp__wrapper[data-theme=blue] .mdtp__clock .mdtp__digit:not(.digit--disabled) span:hover {
-  background-color: #1565c0 !important;
-}
-
-.mdtp__wrapper[data-theme=blue] .mdtp__clock .mdtp__digit.active:before {
-  background-color: #1565c0;
-}
-
-.mdtp__wrapper[data-theme=blue] .mdtp__button {
-  color: #1565c0;
-}
-
-.mdtp__wrapper[data-theme=teal] .mdtp__time_holder {
-  background-color: #00695c;
-}
-
-.mdtp__wrapper[data-theme=teal] .mdtp__clock .mdtp__am.active,
-.mdtp__wrapper[data-theme=teal] .mdtp__clock .mdtp__pm.active,
-.mdtp__wrapper[data-theme=teal] .mdtp__clock .mdtp__clock_dot {
-  background-color: #00695c;
-}
-
-.mdtp__wrapper[data-theme=teal] .mdtp__clock .mdtp__digit.active span, .mdtp__wrapper[data-theme=teal] .mdtp__clock .mdtp__digit:not(.digit--disabled) span:hover {
-  background-color: #00695c !important;
-}
-
-.mdtp__wrapper[data-theme=teal] .mdtp__clock .mdtp__digit.active:before {
-  background-color: #00695c;
-}
-
-.mdtp__wrapper[data-theme=teal] .mdtp__button {
-  color: #00695c;
-}
-
-.mdtp__wrapper[data-theme=purple] .mdtp__time_holder {
-  background-color: #6a1b9a;
-}
-
-.mdtp__wrapper[data-theme=purple] .mdtp__clock .mdtp__am.active,
-.mdtp__wrapper[data-theme=purple] .mdtp__clock .mdtp__pm.active,
-.mdtp__wrapper[data-theme=purple] .mdtp__clock .mdtp__clock_dot {
-  background-color: #6a1b9a;
-}
-
-.mdtp__wrapper[data-theme=purple] .mdtp__clock .mdtp__digit.active span, .mdtp__wrapper[data-theme=purple] .mdtp__clock .mdtp__digit:not(.digit--disabled) span:hover {
-  background-color: #6a1b9a !important;
-}
-
-.mdtp__wrapper[data-theme=purple] .mdtp__clock .mdtp__digit.active:before {
-  background-color: #6a1b9a;
-}
-
-.mdtp__wrapper[data-theme=purple] .mdtp__button {
-  color: #6a1b9a;
-}
-
-.mdtp__wrapper[data-theme=indigo] .mdtp__time_holder {
-  background-color: #283593;
-}
-
-.mdtp__wrapper[data-theme=indigo] .mdtp__clock .mdtp__am.active,
-.mdtp__wrapper[data-theme=indigo] .mdtp__clock .mdtp__pm.active,
-.mdtp__wrapper[data-theme=indigo] .mdtp__clock .mdtp__clock_dot {
-  background-color: #283593;
-}
-
-.mdtp__wrapper[data-theme=indigo] .mdtp__clock .mdtp__digit.active span, .mdtp__wrapper[data-theme=indigo] .mdtp__clock .mdtp__digit:not(.digit--disabled) span:hover {
-  background-color: #283593 !important;
-}
-
-.mdtp__wrapper[data-theme=indigo] .mdtp__clock .mdtp__digit.active:before {
-  background-color: #283593;
-}
-
-.mdtp__wrapper[data-theme=indigo] .mdtp__button {
-  color: #283593;
-}
-
-.mdtp__wrapper[data-theme=dark] .mdtp__time_holder {
-  background-color: #121212;
-}
-
-.mdtp__wrapper[data-theme=dark] .mdtp__clock_holder {
-  background-color: rgb(29, 29, 29);
-}
-
-.mdtp__wrapper[data-theme=dark] .mdtp__clock_holder .mdtp__clock {
-  background-color: rgb(24, 24, 24);
-}
-
-.mdtp__wrapper[data-theme=dark] .mdtp__clock_holder .mdtp__clock .mdtp__digit:not(.digit--disabled) {
-  color: rgba(255, 255, 255, 0.87);
-}
-
-.mdtp__wrapper[data-theme=dark] .mdtp__clock_holder .mdtp__clock .mdtp__digit.digit--disabled span {
-  color: rgba(100, 100, 100, 0.87);
-}
-
-.mdtp__wrapper[data-theme=dark] .mdtp__clock_holder .mdtp__clock .mdtp__am:not(.active),
-.mdtp__wrapper[data-theme=dark] .mdtp__clock_holder .mdtp__clock .mdtp__pm:not(.active) {
-  color: rgba(255, 255, 255, 0.87);
-  background-color: rgba(200, 200, 200, 0.05);
-}
-
-.mdtp__wrapper[data-theme=dark] .mdtp__button {
-  color: #42a5f5;
-}
-
-.mdtp__wrapper[data-theme=dark] .mdtp__button:hover {
-  background-color: rgba(255, 255, 255, 0.04);
-}
-
-.mdtp__wrapper[data-theme=dark] .mdtp__button:active {
-  background-color: rgba(255, 255, 255, 0.1);
+.mdtp__wrapper[data-theme=indigo].mdtp--dark {
+  --mdtp-primary: rgb(169, 174, 212);
+  --mdtp-on-primary: rgb(18, 24, 66);
+  --mdtp-primary-container: rgb(30, 40, 110);
+  --mdtp-on-primary-container: rgb(223, 225, 239);
+  --mdtp-period: rgb(42, 47, 79);
+  --mdtp-on-period: rgb(223, 225, 239);
+  --mdtp-surface: rgb(42, 43, 47);
+  --mdtp-surface-highest: rgb(53, 54, 59);
 }

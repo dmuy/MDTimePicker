@@ -34,6 +34,11 @@ export interface TimePickerConfig {
     format: string
     /** Theme of the time picker */
     theme: string
+    /**
+     * Uses the dark variant of the theme; `'auto'` follows the system setting (`prefers-color-scheme`).
+     * The `data-dark-mode` attribute takes precedence
+     */
+    darkMode: boolean | 'auto'
     /** Zero-pads hour values below 10 in the display value; 24-hour formats are always padded */
     hourPadding: boolean
     /** Shows the Clear button */
