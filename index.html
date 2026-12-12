@@ -4,7 +4,7 @@ layout: default
 ---
 <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:400,500,700">
 <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.1.0/css/bootstrap.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/dmuy/MDTimePicker@v1.0.2-rc2/mdtimepicker.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@dmuy/timepicker@3.0.0/dist/mdtimepicker.min.css">
 <style type="text/css">
 </style>
 <h2>Demo</h2>
@@ -22,8 +22,8 @@ layout: default
             <p>24-hour format</p>
             <div class="input-group"><input class="form-control" type="text" placeholder="click me" value="00:00" id="picker3"></div>
             <br>
-            <p>Dark theme</p>
-            <div class="input-group"><input class="form-control" type="text" placeholder="click me" id="picker4" data-theme="dark"></div>
+            <p>Dark mode</p>
+            <div class="input-group"><input class="form-control" type="text" placeholder="click me" id="picker4" data-dark-mode></div>
             <br>
         </div>
         <div class="col">
@@ -41,15 +41,15 @@ layout: default
 {% capture docu_file %}{% include_relative README.md %}{% endcapture %}
 {{ docu_file | markdownify }}
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/dmuy/MDTimePicker@v1.0.2-rc2/mdtimepicker.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@dmuy/timepicker@3.0.0/dist/mdtimepicker.min.js"></script>
 <script type="text/javascript">
-	$(document).ready(function(){
-        $('#picker1, #picker4, #picker5, #picker6').mdtimepicker();
-        $('#picker2').mdtimepicker({ readOnly: false, hourPadding: true })
-            .on('timechanged', function (e) {
-                console.log(e.time, e.value);
-        });
-        $('#picker3').mdtimepicker({ is24hour: true });
+    mdtimepicker('#picker1, #picker4, #picker5, #picker6');
+    mdtimepicker('#picker2', {
+        readOnly: false,
+        hourPadding: true,
+        events: {
+            timeChanged: function (data) { console.log(data.time, data.value); }
+        }
     });
+    mdtimepicker('#picker3', { is24hour: true });
 </script>
