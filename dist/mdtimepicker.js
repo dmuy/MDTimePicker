@@ -194,7 +194,7 @@
       if (is24Hour) period = hourValue > 11 ? "pm" : "am";
       else period = fT < 0 || tLength === 0 ? "" : time.slice(fT, fT + 2);
       const isPm = period.toLowerCase() === "pm", result = new Time(hourValue, parseInt(min, 10));
-      if (!is24Hour && (isPm && hourValue < 12 || !isPm && hourValue === 12)) result.invert();
+      if (!is24Hour && tLength > 0 && (isPm && hourValue < 12 || !isPm && hourValue === 12)) result.invert();
       return result;
     }
 
