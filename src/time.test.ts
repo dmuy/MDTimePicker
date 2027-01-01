@@ -42,7 +42,9 @@ describe('parseTime', () => {
         ['09:05 pm', 'h:mm t', true, 21, 5],
         ['15:45', 'hh:mm', false, 15, 45],
         ['00:10', 'hh:mm', false, 0, 10],
-        ['7:15', 'h:mm', false, 7, 15]
+        ['7:15', 'h:mm', false, 7, 15],
+        ['12:30', 'h:mm', false, 12, 30],
+        ['12:30 AM', 'h:mm tt', false, 0, 30]
     ])('parses %s with %s', (value, format, padding, hour, minute) => {
         const t = parseTime(value, format, padding)
 
@@ -58,6 +60,14 @@ describe('parseTime', () => {
                 expect(parseTime(t.format('h:mm tt', true), 'h:mm tt', true)).toEqual(t)
                 expect(parseTime(t.format('hh:mm'), 'hh:mm')).toEqual(t)
             }
+        }
+    })
+
+    it('round-trips 12-hour times without a period token (hours 1-12)', () => {
+        for (let h = 1; h <= 12; h++) {
+            const t = new Time(h, 30)
+
+            expect(parseTime(t.format('h:mm'), 'h:mm')).toEqual(t)
         }
     })
 
