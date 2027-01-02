@@ -4,7 +4,7 @@ layout: default
 ---
 <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:400,500,700">
 <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.1.0/css/bootstrap.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@dmuy/timepicker@3.0.0/dist/mdtimepicker.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@dmuy/timepicker@3.1.0/dist/mdtimepicker.min.css">
 <style type="text/css">
 </style>
 <h2>Demo</h2>
@@ -35,13 +35,39 @@ layout: default
             <br>
         </div>
     </div>
+    <div class="row">
+        <div class="col">
+            <p>5-minute interval</p>
+            <div class="input-group"><input class="form-control" type="text" placeholder="click me" id="picker7"></div>
+            <br>
+            <p>Every 2 hours, on the hour or half hour</p>
+            <div class="input-group"><input class="form-control" type="text" placeholder="click me" id="picker8"></div>
+            <br>
+        </div>
+        <div class="col">
+            <p>9:00 AM to 6:00 PM, closed 1:01 PM to 2:00 PM</p>
+            <div class="input-group"><input class="form-control" type="text" placeholder="click me" id="picker9"></div>
+            <br>
+            <p>Any time except 10:00 PM to 5:59 AM</p>
+            <div class="input-group"><input class="form-control" type="text" placeholder="click me" id="picker10"></div>
+            <br>
+        </div>
+        <div class="col">
+            <p>With Clear button</p>
+            <div class="input-group"><input class="form-control" type="text" placeholder="click me" id="picker11"></div>
+            <br>
+            <p>Purple theme, follows the system dark mode</p>
+            <div class="input-group"><input class="form-control" type="text" placeholder="click me" id="picker12"></div>
+            <br>
+        </div>
+    </div>
 </div>
 <br>
 
 {% capture docu_file %}{% include_relative README.md %}{% endcapture %}
 {{ docu_file | markdownify }}
 
-<script src="https://cdn.jsdelivr.net/npm/@dmuy/timepicker@3.0.0/dist/mdtimepicker.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@dmuy/timepicker@3.1.0/dist/mdtimepicker.min.js"></script>
 <script type="text/javascript">
     mdtimepicker('#picker1, #picker4, #picker5, #picker6');
     mdtimepicker('#picker2', {
@@ -52,4 +78,16 @@ layout: default
         }
     });
     mdtimepicker('#picker3', { is24hour: true });
+    mdtimepicker('#picker7', { minuteInterval: 5 });
+    mdtimepicker('#picker8', { hourInterval: 2, minuteInterval: 30 });
+    mdtimepicker('#picker9', {
+        timeRanges: [
+            { from: '9:00 AM', to: '1:00 PM', enabled: true },
+            { from: '1:01 PM', to: '2:00 PM', enabled: false },
+            { from: '2:01 PM', to: '6:00 PM', enabled: true }
+        ]
+    });
+    mdtimepicker('#picker10', { timeRanges: [{ from: '10:00 PM', to: '5:59 AM', enabled: false }] });
+    mdtimepicker('#picker11', { clearBtn: true });
+    mdtimepicker('#picker12', { theme: 'purple', darkMode: 'auto' });
 </script>
