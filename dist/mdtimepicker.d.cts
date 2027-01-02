@@ -17,6 +17,7 @@ declare namespace mdtimepicker {
     export type TimePickerOptions = import('./types/mdtimepicker.js', { with: { 'resolution-mode': 'import' } }).TimePickerOptions
     export type TimePickerTarget = import('./types/mdtimepicker.js', { with: { 'resolution-mode': 'import' } }).TimePickerTarget
     export type TimePickerView = import('./types/mdtimepicker.js', { with: { 'resolution-mode': 'import' } }).TimePickerView
+    export type TimeRange = import('./types/mdtimepicker.js', { with: { 'resolution-mode': 'import' } }).TimeRange
 }
 
 export = mdtimepicker

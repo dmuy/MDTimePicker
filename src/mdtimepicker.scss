@@ -289,6 +289,9 @@
                     cursor: not-allowed;
                 }
 
+                // a press here goes to the clock face, which picks the nearest minute of the interval
+                &.digit--skipped { pointer-events: none; }
+
                 &.inner--digit {
                     width: 36%;
                     left: 14%;
@@ -353,6 +356,14 @@
             &.clear-btn {
                 margin-right: auto;
                 color: var(--mdtp-error);
+            }
+
+            &.button--disabled {
+                color: var(--mdtp-on-surface);
+                opacity: .38;
+                cursor: not-allowed;
+
+                &::after { display: none; }
             }
         }
     }

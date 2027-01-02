@@ -84,7 +84,8 @@ export function parseTime(time: string, format: string, hourPadding = false): Ti
 
     // Parse hour
     if (hourPadding || is24Hour) {
-        hour = time.slice(fH, fH + 2)
+        // drop the separator picked up when the hour has one digit
+        hour = time.slice(fH, fH + 2).replace(/\D+$/, '')
     } else {
         const prev = format.substring(fH - 1, fH), next = format.substring(lH + 1, lH + 2)
 

@@ -44,7 +44,10 @@ describe('parseTime', () => {
         ['00:10', 'hh:mm', false, 0, 10],
         ['7:15', 'h:mm', false, 7, 15],
         ['12:30', 'h:mm', false, 12, 30],
-        ['12:30 AM', 'h:mm tt', false, 0, 30]
+        ['12:30 AM', 'h:mm tt', false, 0, 30],
+        // unpadded values are accepted where padding is expected
+        ['1:05 PM', 'h:mm tt', true, 13, 5],
+        ['9:30', 'hh:mm', false, 9, 30]
     ])('parses %s with %s', (value, format, padding, hour, minute) => {
         const t = parseTime(value, format, padding)
 

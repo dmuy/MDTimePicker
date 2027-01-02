@@ -1,5 +1,5 @@
 /*!DO NOT REMOVE!
- * MDTimePicker 3.0.0 plugin
+ * MDTimePicker 3.1.0 plugin
  * https://dmuy.github.io/MDTimePicker/
  *
  * Author: Dionlee Uy

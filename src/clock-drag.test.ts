@@ -121,6 +121,21 @@ describe('clock hand dragging', () => {
         expect(picker.timepicker.timeHolder.minute.textContent).toBe('00')
     })
 
+    it.each([
+        [5, 14, 0], [5, 16, 5], [5, 356, 0],
+        // 60 is not a multiple of 7: the last step is 56
+        [7, 340, 56], [7, 359, 0]
+    ])('snaps to the %i-minute interval at %i degrees', (minuteInterval, angle, expected) => {
+        const picker = setup('10:30 AM', { minuteInterval })
+
+        pointer(picker, 'pointerdown', 0)
+        pointer(picker, 'pointerup', 0)
+        pointer(picker, 'pointerdown', angle)
+        pointer(picker, 'pointerup', angle)
+
+        expect(picker.selected.minute).toBe(expected)
+    })
+
     it('uses the inner ring for 1 - 12 in 24-hour mode', () => {
         const picker = setup('', { is24hour: true })
 

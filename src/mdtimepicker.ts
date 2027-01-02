@@ -14,11 +14,12 @@ export type {
     TimePickerMethod,
     TimePickerOptions,
     TimePickerTarget,
-    TimePickerView
+    TimePickerView,
+    TimeRange
 } from './types.js'
 
 const METHODS: readonly TimePickerMethod[] = [
-    'setValue', 'setMinTime', 'setMaxTime', 'setHour', 'setMinute', 'setPeriod', 'resetSelected', 'show', 'hide', 'destroy'
+    'setValue', 'setMinTime', 'setMaxTime', 'setTimeRanges', 'setHourInterval', 'setMinuteInterval', 'setHour', 'setMinute', 'setPeriod', 'resetSelected', 'show', 'hide', 'destroy'
 ]
 
 /** Options set through `mdtimepicker.defaults()` */

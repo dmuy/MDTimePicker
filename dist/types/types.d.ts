@@ -21,6 +21,15 @@ export interface TimePickerEvents {
     /** Called after the time picker is hidden */
     hidden?: ((this: MDTimePicker, picker: MDTimePicker) => void) | null;
 }
+/** Range of times that can or cannot be selected; both ends are included */
+export interface TimeRange {
+    /** Start of the range (in `format`) */
+    from: string;
+    /** End of the range (in `format`); a range ending before it starts runs past midnight */
+    to: string;
+    /** `false` to disable the times in the range; defaults to `true` */
+    enabled?: boolean;
+}
 /** Resolved time picker configuration */
 export interface TimePickerConfig {
     /** Format of the time value (`data-time` attribute) */
@@ -44,6 +53,15 @@ export interface TimePickerConfig {
     minTime?: string | null;
     /** Maximum selectable time (in `format`), or `'now'`; the `data-maxtime` attribute takes precedence */
     maxTime?: string | null;
+    /**
+     * Enabled and disabled time ranges. With at least one enabled range, times outside the enabled ranges
+     * are disabled; a disabled range wins where the two overlap
+     */
+    timeRanges?: TimeRange[] | null;
+    /** Hours between selectable hours, counted from midnight */
+    hourInterval: number;
+    /** Minutes between selectable minutes, counted from the start of the hour */
+    minuteInterval: number;
     /** Callback functions */
     events: TimePickerEvents;
 }
@@ -52,6 +70,6 @@ export type TimePickerOptions = Partial<Omit<TimePickerConfig, 'events'>> & {
     events?: TimePickerEvents;
 };
 /** Methods that can be invoked through `mdtimepicker(target, method, ...args)` */
-export type TimePickerMethod = 'setValue' | 'setMinTime' | 'setMaxTime' | 'setHour' | 'setMinute' | 'setPeriod' | 'resetSelected' | 'show' | 'hide' | 'destroy';
+export type TimePickerMethod = 'setValue' | 'setMinTime' | 'setMaxTime' | 'setTimeRanges' | 'setHourInterval' | 'setMinuteInterval' | 'setHour' | 'setMinute' | 'setPeriod' | 'resetSelected' | 'show' | 'hide' | 'destroy';
 /** Elements the time picker can be attached to */
 export type TimePickerTarget = string | HTMLInputElement | ArrayLike<HTMLInputElement>;

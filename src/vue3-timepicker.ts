@@ -1,7 +1,7 @@
 import { defineComponent, h, type App, type Directive, type PropType } from 'vue'
 import mdtimepicker from './mdtimepicker.js'
 import { withoutUndefined } from './helpers.js'
-import type { TimePickerEvents, TimePickerOptions } from './types.js'
+import type { TimePickerEvents, TimePickerOptions, TimeRange } from './types.js'
 
 type Callback<K extends keyof TimePickerEvents> = PropType<NonNullable<TimePickerEvents[K]>>
 
@@ -22,6 +22,9 @@ export const MdTimePicker = defineComponent({
         setValue(value: string) { mdtimepicker(this.$el as HTMLInputElement, 'setValue', value) },
         setMinTime(value: string | null) { mdtimepicker(this.$el as HTMLInputElement, 'setMinTime', value) },
         setMaxTime(value: string | null) { mdtimepicker(this.$el as HTMLInputElement, 'setMaxTime', value) },
+        setTimeRanges(ranges: TimeRange[] | null) { mdtimepicker(this.$el as HTMLInputElement, 'setTimeRanges', ranges) },
+        setHourInterval(interval: number) { mdtimepicker(this.$el as HTMLInputElement, 'setHourInterval', interval) },
+        setMinuteInterval(interval: number) { mdtimepicker(this.$el as HTMLInputElement, 'setMinuteInterval', interval) },
         show() { mdtimepicker(this.$el as HTMLInputElement, 'show') },
         hide() { mdtimepicker(this.$el as HTMLInputElement, 'hide') },
         destroy() { mdtimepicker(this.$el as HTMLInputElement, 'destroy') }

@@ -280,6 +280,9 @@
   opacity: 0.38;
   cursor: not-allowed;
 }
+.mdtimepicker .mdtp__clock_holder .mdtp__clock .mdtp__digit.digit--skipped {
+  pointer-events: none;
+}
 .mdtimepicker .mdtp__clock_holder .mdtp__clock .mdtp__digit.inner--digit {
   width: 36%;
   left: 14%;
@@ -373,6 +376,14 @@
 .mdtimepicker .mdtp__buttons .mdtp__button.clear-btn {
   margin-right: auto;
   color: var(--mdtp-error);
+}
+.mdtimepicker .mdtp__buttons .mdtp__button.button--disabled {
+  color: var(--mdtp-on-surface);
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+.mdtimepicker .mdtp__buttons .mdtp__button.button--disabled::after {
+  display: none;
 }
 .mdtimepicker.hidden {
   display: none;

@@ -39,6 +39,8 @@ export const DEFAULTS: Readonly<TimePickerConfig> = Object.freeze({
     hourPadding: false,
     clearBtn: false,
     is24hour: false,
+    hourInterval: 1,
+    minuteInterval: 1,
     events: {
         ready: null,
         timeChanged: null,

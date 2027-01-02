@@ -1,6 +1,6 @@
 {
     "name": "@dmuy/timepicker",
-    "version": "3.0.0",
+    "version": "3.1.0",
     "description": "Material design inspired time picker plugin for input elements.",
     "keywords": [
         "time-picker",

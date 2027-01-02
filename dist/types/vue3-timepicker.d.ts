@@ -1,5 +1,5 @@
 import { type App, type Directive, type PropType } from 'vue';
-import type { TimePickerEvents, TimePickerOptions } from './types.js';
+import type { TimePickerEvents, TimePickerOptions, TimeRange } from './types.js';
 type Callback<K extends keyof TimePickerEvents> = PropType<NonNullable<TimePickerEvents[K]>>;
 /**
  * `<mdtimepicker />` component
@@ -29,6 +29,9 @@ export declare const MdTimePicker: import("vue").DefineComponent<import("vue").E
     setValue(value: string): void;
     setMinTime(value: string | null): void;
     setMaxTime(value: string | null): void;
+    setTimeRanges(ranges: TimeRange[] | null): void;
+    setHourInterval(interval: number): void;
+    setMinuteInterval(interval: number): void;
     show(): void;
     hide(): void;
     destroy(): void;

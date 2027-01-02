@@ -1,5 +1,5 @@
 /*!DO NOT REMOVE!
- * MDTimePicker 3.0.0 plugin
+ * MDTimePicker 3.1.0 plugin
  * https://dmuy.github.io/MDTimePicker/
  *
  * Author: Dionlee Uy
@@ -54,6 +54,15 @@ const plugin = {
         },
         setMaxTime(value) {
           mdtimepicker(this.$el, "setMaxTime", value);
+        },
+        setTimeRanges(ranges) {
+          mdtimepicker(this.$el, "setTimeRanges", ranges);
+        },
+        setHourInterval(interval) {
+          mdtimepicker(this.$el, "setHourInterval", interval);
+        },
+        setMinuteInterval(interval) {
+          mdtimepicker(this.$el, "setMinuteInterval", interval);
         },
         show() {
           mdtimepicker(this.$el, "show");

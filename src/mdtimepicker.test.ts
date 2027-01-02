@@ -266,6 +266,151 @@ describe('MDTimePicker', () => {
         expect(picker.isDisabled(9, 0, true)).toBe(false)
     })
 
+    it('enables and disables time ranges', () => {
+        const el = input('10:00 AM')
+
+        mdtimepicker(el, {
+            timeRanges: [
+                { from: '9:00 AM', to: '1:00 PM' },
+                { from: '1:01 PM', to: '2:00 PM', enabled: false },
+                { from: '2:01 PM', to: '6:00 PM', enabled: true }
+            ]
+        })
+
+        const picker = pickerOf(el), disabled = (h: number, m: number) => picker.isDisabled(h, m, false)
+
+        expect([disabled(8, 59), disabled(9, 0), disabled(13, 0)]).toEqual([true, false, false])
+        expect([disabled(13, 1), disabled(14, 0), disabled(14, 1)]).toEqual([true, true, false])
+        expect([disabled(18, 0), disabled(18, 1)]).toEqual([false, true])
+
+        // hour digits stay enabled while any of their minutes is
+        expect([8, 13, 14, 18, 19].map(h => picker.isDisabled(h, 0, true))).toEqual([true, false, false, false, true])
+
+        picker.show()
+        picker.setHour(13)
+        picker.setMinute(30)
+        picker.timepicker.clockHolder.buttonsHolder.btnOk.click()
+        expect(el.value).toBe('10:00 AM')
+    })
+
+    it('only blocks the disabled ranges when none is enabled, also past midnight and inside an enabled range', () => {
+        const a = input(), b = input()
+
+        mdtimepicker(a, { is24hour: true, timeRanges: [{ from: '22:00', to: '02:00', enabled: false }] })
+        mdtimepicker(b, { is24hour: true, timeRanges: [{ from: '09:00', to: '18:00' }, { from: '12:00', to: '13:00', enabled: false }] })
+
+        expect([21, 22, 0, 2, 3].map(h => pickerOf(a).isDisabled(h, 0, false))).toEqual([false, true, true, true, false])
+        expect([11, 12, 14, 19].map(h => pickerOf(b).isDisabled(h, 0, false))).toEqual([false, true, false, true])
+    })
+
+    it('limits hours and minutes to the intervals', () => {
+        const el = input('', { 'data-mintime': '8:58 AM' })
+
+        mdtimepicker(el, { hourInterval: 2, minuteInterval: 5 })
+
+        const picker = pickerOf(el)
+
+        expect(picker.isDisabled(10, 5, false)).toBe(false)
+        expect(picker.isDisabled(10, 6, false)).toBe(true)
+        expect(picker.isDisabled(11, 5, false)).toBe(true)
+        // no multiple of 5 is left in the hour after 8:58
+        expect(picker.isDisabled(8, 0, true)).toBe(true)
+    })
+
+    it('opens an empty input on the first selectable time', () => {
+        vi.setSystemTime(new Date(2026, 0, 1, 10, 58))
+
+        const a = input(), b = input(), c = input()
+
+        mdtimepicker(a)
+        mdtimepicker(b, { minuteInterval: 5 })
+        mdtimepicker(c, { timeRanges: [{ from: '9:00 AM', to: '10:00 AM' }] })
+
+        const opened = [a, b, c].map(el => {
+            pickerOf(el).show()
+
+            return pickerOf(el).selected.format('hh:mm')
+        })
+
+        expect(opened).toEqual(['10:58', '11:00', '09:00'])
+    })
+
+    it('changes ranges and intervals after setup, also while open', () => {
+        const el = input('10:00 AM')
+
+        mdtimepicker(el)
+
+        const picker = pickerOf(el), { hours, minutes } = picker.timepicker.clockHolder.clock,
+            has = (holder: HTMLElement, digit: string, name: string) => holder.querySelector(`[data-${digit}]`)!.classList.contains(name)
+
+        picker.show()
+        mdtimepicker(el, 'setTimeRanges', [{ from: '9:00 AM', to: '11:59 AM' }])
+        expect([has(hours, 'hour="8"', 'digit--disabled'), has(hours, 'hour="9"', 'digit--disabled')]).toEqual([true, false])
+
+        mdtimepicker(el, 'setHourInterval', 2)
+        expect(has(hours, 'hour="9"', 'digit--disabled')).toBe(true)
+
+        // invalid values throw and keep the current ones
+        expect(() => mdtimepicker(el, 'setTimeRanges', [{ from: 'nope', to: '1:00 PM' }])).toThrow(/timeRanges/)
+        expect(() => mdtimepicker(el, 'setHourInterval', 0)).toThrow(/hourInterval/)
+        expect([picker.isDisabled(8, 0, false), picker.isDisabled(11, 0, false)]).toEqual([true, true])
+
+        mdtimepicker(el, 'setTimeRanges', null)
+        mdtimepicker(el, 'setHourInterval', 1)
+        expect(hours.querySelector('.digit--disabled')).toBeNull()
+
+        picker.timepicker.timeHolder.minute.click()
+        mdtimepicker(el, 'setMinuteInterval', 5)
+        expect([has(minutes, 'minute="6"', 'digit--skipped'), has(minutes, 'minute="6"', 'digit--disabled')]).toEqual([true, true])
+
+        mdtimepicker(el, 'setMinuteInterval', 1)
+        expect(minutes.querySelector('.digit--skipped, .digit--disabled')).toBeNull()
+    })
+
+    it('greys out OK while the selected time is disabled', () => {
+        vi.setSystemTime(new Date(2026, 0, 1, 10, 0))
+
+        const el = input('10:03 AM')
+
+        mdtimepicker(el, { minuteInterval: 5 })
+
+        const picker = pickerOf(el), ok = picker.timepicker.clockHolder.buttonsHolder.btnOk,
+            greyed = () => ok.classList.contains('button--disabled')
+
+        picker.show()
+        expect(greyed()).toBe(true)
+
+        picker.setMinute(5)
+        expect(greyed()).toBe(false)
+
+        mdtimepicker(el, 'setMinTime', '11:00 AM')
+        expect(greyed()).toBe(true)
+        picker.setHour(11)
+        expect(greyed()).toBe(false)
+
+        mdtimepicker(el, 'setMaxTime', '11:30 AM')
+        picker.setPeriod('pm')
+        expect(greyed()).toBe(true)
+
+        // the selection is overtaken by the clock while the picker is open
+        mdtimepicker(el, 'setMaxTime', null)
+        mdtimepicker(el, 'setMinTime', 'now')
+        expect(greyed()).toBe(false)
+        vi.setSystemTime(new Date(2026, 0, 1, 23, 30))
+        ok.click()
+        expect(greyed()).toBe(true)
+        expect(el.value).toBe('10:03 AM')
+    })
+
+    it('rejects invalid ranges and intervals and leaves the input untouched', () => {
+        const el = input()
+
+        expect(() => mdtimepicker(el, { timeRanges: [{ from: 'nope', to: '1:00 PM' }] })).toThrow(/timeRanges/)
+        expect(() => mdtimepicker(el, { minuteInterval: 0 })).toThrow(/minuteInterval/)
+        expect(() => mdtimepicker(el, { hourInterval: 1.5 })).toThrow(/hourInterval/)
+        expect(el.readOnly).toBe(false)
+    })
+
     it('shows and hides, firing callbacks and toggling the body attribute', () => {
         const shown = vi.fn(), hidden = vi.fn(), el = input()
 

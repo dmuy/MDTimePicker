@@ -3,7 +3,7 @@ import type { TimePickerMethod, TimePickerOptions, TimePickerTarget } from './ty
 export { MDTimePicker } from './picker.js';
 export { Time } from './time.js';
 export type { TimeChangedEvent } from './helpers.js';
-export type { Period, TimeChangedData, TimePickerConfig, TimePickerEvents, TimePickerMethod, TimePickerOptions, TimePickerTarget, TimePickerView } from './types.js';
+export type { Period, TimeChangedData, TimePickerConfig, TimePickerEvents, TimePickerMethod, TimePickerOptions, TimePickerTarget, TimePickerView, TimeRange } from './types.js';
 /**
  * Initializes time pickers on the inputs matching `.mdtimepicker-input`
  * @param options Time picker options

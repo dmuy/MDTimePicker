@@ -1,6 +1,6 @@
 import mdtimepicker from './mdtimepicker.js'
 import { withoutUndefined } from './helpers.js'
-import type { TimePickerEvents, TimePickerOptions } from './types.js'
+import type { TimePickerEvents, TimePickerOptions, TimeRange } from './types.js'
 
 /** The parts of the Vue 2 constructor the plugin uses */
 export interface Vue2Constructor {
@@ -46,6 +46,9 @@ const plugin = {
                 setValue(this: ComponentInstance, value: string) { mdtimepicker(this.$el, 'setValue', value) },
                 setMinTime(this: ComponentInstance, value: string | null) { mdtimepicker(this.$el, 'setMinTime', value) },
                 setMaxTime(this: ComponentInstance, value: string | null) { mdtimepicker(this.$el, 'setMaxTime', value) },
+                setTimeRanges(this: ComponentInstance, ranges: TimeRange[] | null) { mdtimepicker(this.$el, 'setTimeRanges', ranges) },
+                setHourInterval(this: ComponentInstance, interval: number) { mdtimepicker(this.$el, 'setHourInterval', interval) },
+                setMinuteInterval(this: ComponentInstance, interval: number) { mdtimepicker(this.$el, 'setMinuteInterval', interval) },
                 show(this: ComponentInstance) { mdtimepicker(this.$el, 'show') },
                 hide(this: ComponentInstance) { mdtimepicker(this.$el, 'hide') },
                 destroy(this: ComponentInstance) { mdtimepicker(this.$el, 'destroy') }

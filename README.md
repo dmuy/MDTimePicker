@@ -47,6 +47,43 @@ mdtimepicker('#picker', 'setValue', '13:30')
 | Vue 2 plugin | `@dmuy/timepicker/vue-timepicker` |
 | Vue 3 plugin | `@dmuy/timepicker/vue3-timepicker` (also exports `MdTimePicker` and `vMdTimePicker`) |
 
+## Time ranges and intervals
+`timeRanges` enables or disables parts of the day. Times are written in the picker's `format`, and both ends are included:
+
+```js
+mdtimepicker('#picker', {
+    timeRanges: [
+        { from: '9:00 AM', to: '1:00 PM', enabled: true },
+        { from: '1:01 PM', to: '2:00 PM', enabled: false },
+        { from: '2:01 PM', to: '6:00 PM', enabled: true }
+    ]
+})
+```
+
+* `enabled` defaults to `true`.
+* With at least one enabled range, every time outside the enabled ranges is disabled. With only disabled ranges, every other time stays enabled.
+* Where ranges overlap, the disabled one wins. `minTime` and `maxTime` still apply.
+* A range that ends before it starts runs past midnight (`10:00 PM` to `2:00 AM`).
+
+`hourInterval` and `minuteInterval` set the steps between selectable values. Both default to `1`:
+
+```js
+mdtimepicker('#picker', { minuteInterval: 5 })                  // 1:00, 1:05, 1:10, ...
+mdtimepicker('#other', { hourInterval: 2, minuteInterval: 30 }) // 12:00 AM, 12:30 AM, 2:00 AM, ...
+```
+
+Hours count from midnight and minutes from the start of the hour. An empty input opens on the first selectable time from now. **OK** is greyed out while the selected time is disabled.
+
+To change them later, call the matching method. The Vue components have the same methods:
+
+```js
+mdtimepicker('#picker', 'setTimeRanges', [{ from: '8:00 AM', to: '12:00 PM' }]) // replaces all ranges; null removes them
+mdtimepicker('#picker', 'setHourInterval', 2)
+mdtimepicker('#picker', 'setMinuteInterval', 15)
+```
+
+The input keeps its current value, even if the new settings no longer allow it.
+
 ## Theming
 The picker follows the Material 3 time picker. Built-in themes: `blue` (default), `red`, `green`, `teal`, `purple` (the Material 3 baseline palette) and `indigo`.
 
